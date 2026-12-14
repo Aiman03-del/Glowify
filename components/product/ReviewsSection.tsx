@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { BadgeCheck, Star, ThumbsUp } from "lucide-react";
 import { addUserReview, allReviews, type Review } from "@/lib/reviews";
+import { fetchReviewsFromDb, saveReviewToDb } from "@/lib/db";
 import type { Product } from "@/lib/products";
 import Stars from "@/components/ui/Stars";
 
@@ -24,11 +25,20 @@ export default function ReviewsSection({ product }: { product: Product }) {
   // server render (seed reviews only) hydrates cleanly.
   const stored = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [bump, setBump] = useState(0);
-  const reviews = useMemo<Review[]>(
-    () => allReviews(product.id),
+  const [remoteReviews, setRemoteReviews] = useState<Review[]>([]);
+  useEffect(() => {
+    let live = true;
+    fetchReviewsFromDb(product.id).then((rows) => {
+      if (live && rows) setRemoteReviews(rows);
+    });
+    return () => { live = false; };
+  }, [product.id, bump]);
+  const reviews = useMemo<Review[]>(() => {
+    const local = allReviews(product.id);
+    const seen = new Set(local.map((r) => `${r.user}|${r.date}|${r.comment}`));
+    return [...remoteReviews.filter((r) => !seen.has(`${r.user}|${r.date}|${r.comment}`)), ...local];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [product.id, stored, bump],
-  );
+  }, [product.id, stored, bump, remoteReviews]);
   const [helped, setHelped] = useState<Set<number>>(new Set());
   const [name, setName] = useState("");
   const [rating, setRating] = useState(0);
@@ -43,9 +53,8 @@ export default function ReviewsSection({ product }: { product: Product }) {
     return counts.reverse(); // 5 stars first
   }, [reviews]);
 
-  const shownAvg = reviews.length
-    ? reviews.reduce((a, r) => a + r.rating, 0) / reviews.length
-    : product.rating;
+  // Single source of truth: the catalogue rating shown in the PDP header.
+  const shownAvg = product.rating;
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -61,6 +70,7 @@ export default function ReviewsSection({ product }: { product: Product }) {
       helpful: 0,
     };
     addUserReview(product.id, review);
+    void saveReviewToDb(product.id, review);
     setBump((b) => b + 1);
     setName(""); setRating(0); setComment(""); setError("");
     setThanks(true);

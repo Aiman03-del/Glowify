@@ -9,6 +9,7 @@ import { Minus, Plus, ShoppingBag, Tag, Trash2, Truck, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useUI } from "@/context/UIContext";
 import { formatPrice, site } from "@/lib/site";
+import { getProductById } from "@/lib/products";
 
 export default function CartDrawer() {
   const {
@@ -74,7 +75,7 @@ export default function CartDrawer() {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "tween", duration: 0.25 }}
-            className="fixed right-0 top-0 z-50 flex h-full w-full max-w-sm flex-col bg-white shadow-2xl"
+            className="fixed right-0 top-0 z-50 flex h-dvh w-full max-w-sm flex-col bg-white shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-pink-100 px-5 py-4">
               <h2 className="text-lg font-semibold text-gray-900">
@@ -144,11 +145,11 @@ export default function CartDrawer() {
                   </div>
                 </div>
 
-                <ul className="flex-1 divide-y divide-gray-100 overflow-y-auto px-5">
+                <ul className="min-h-0 flex-1 divide-y divide-gray-100 overflow-y-auto overscroll-contain px-5">
                   {cart.map((item) => (
                     <li key={item.cartItemId} className="flex gap-3 py-4">
                       <Image
-                        src={item.image || item.images?.[0] || "/assets/hero-glowify.svg"}
+                        src={getProductById(item.productId)?.images[0] || item.image || "/assets/products/hydraglow-serum.jpg"}
                         alt=""
                         width={72}
                         height={72}
@@ -212,7 +213,7 @@ export default function CartDrawer() {
                   ))}
                 </ul>
 
-                <div className="border-t border-pink-100 px-5 py-4">
+                <div className="max-h-[55dvh] shrink-0 overflow-y-auto border-t border-pink-100 px-5 py-4">
                   {promoCode ? (
                     <div className="flex items-center justify-between rounded-xl bg-emerald-50 px-3 py-2.5 text-sm">
                       <span className="inline-flex items-center gap-2 font-medium text-emerald-800">

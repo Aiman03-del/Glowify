@@ -3,6 +3,7 @@
 // Firebase client initialization
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
 
 // Config is read from public env vars so it can be used on the client
 const firebaseConfig = {
@@ -36,3 +37,5 @@ if (!appInstance) {
 // Export typed singletons for client usage
 export const app = appInstance as ReturnType<typeof initializeApp>;
 export const auth = typeof window !== "undefined" && app ? getAuth(app) : (undefined as unknown as ReturnType<typeof getAuth>);
+
+export const db = typeof window !== "undefined" && app ? getFirestore(app) : (undefined as unknown as ReturnType<typeof getFirestore>);

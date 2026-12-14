@@ -11,8 +11,9 @@ export default function CompareBar() {
   const pathname = usePathname() || "";
   const { selected, remove, clear } = useCompare();
 
-  if (selected.length === 0 || pathname.startsWith("/compare")) return null;
+  const HIDDEN_ON = ["/compare", "/checkout", "/order-confirmation", "/track-order", "/admin", "/sign-in", "/sign-up", "/account", "/contact"];
   const items = selected.map(getProductById).filter(Boolean);
+  if (items.length === 0 || HIDDEN_ON.some((p) => pathname.startsWith(p))) return null;
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 px-3 pb-3 sm:px-6 sm:pb-5">
@@ -48,10 +49,10 @@ export default function CompareBar() {
 
         <div className="min-w-28 flex-1">
           <p className="text-sm font-bold text-pink-950">
-            Compare {selected.length}/{COMPARE_MAX}
+            Compare {items.length}/{COMPARE_MAX}
           </p>
           <p className="text-xs text-gray-600">
-            {selected.length < 2 ? "Add one more product to compare." : "Ready when you are."}
+            {items.length < 2 ? "Add one more product to compare." : "Ready when you are."}
           </p>
         </div>
 
@@ -62,7 +63,7 @@ export default function CompareBar() {
         >
           <Trash2 className="h-4 w-4" aria-hidden /> Clear
         </button>
-        {selected.length >= 2 ? (
+        {items.length >= 2 ? (
           <Link
             href="/compare"
             className="inline-flex items-center gap-2 rounded-full bg-pink-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-pink-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-700"

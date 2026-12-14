@@ -7,6 +7,7 @@ import { Pencil, Tag, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useUI } from "@/context/UIContext";
 import { formatPrice, site } from "@/lib/site";
+import { getProductById } from "@/lib/products";
 
 /* ------------------------------------------------------------------ */
 /* Delivery options + totals (shared with CheckoutForm)                */
@@ -91,9 +92,10 @@ export default function OrderSummary({ deliveryMethod }: { deliveryMethod: Deliv
   }
 
   return (
+    <div className="space-y-4 lg:sticky lg:top-40 lg:self-start">
     <aside
       aria-label="Order summary"
-      className="rounded-3xl border border-pink-100 bg-white p-6 shadow-sm lg:sticky lg:top-40"
+      className="rounded-3xl border border-pink-100 bg-white p-6 shadow-sm"
     >
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold text-gray-900">Order summary</h2>
@@ -112,7 +114,7 @@ export default function OrderSummary({ deliveryMethod }: { deliveryMethod: Deliv
           <li key={item.cartItemId} className="flex items-center gap-3">
             <span className="relative shrink-0">
               <Image
-                src={item.image || item.images?.[0] || "/assets/hero-glowify.svg"}
+                src={getProductById(item.productId)?.images[0] || item.image || "/assets/products/hydraglow-serum.jpg"}
                 alt=""
                 width={56}
                 height={56}
@@ -250,5 +252,14 @@ export default function OrderSummary({ deliveryMethod }: { deliveryMethod: Deliv
         </p>
       ) : null}
     </aside>
+    <div className="rounded-3xl border border-pink-100 bg-pink-50/70 p-6 text-sm leading-relaxed text-pink-950">
+      <p className="font-semibold">Need a hand?</p>
+      <p className="mt-1 text-gray-700">
+        Message us on WhatsApp at {site.whatsappDisplay} ({site.hours}) and we
+        will help you finish your order. Cash on delivery, bKash and Nagad are
+        accepted, and standard delivery is free over {formatPrice(site.freeShippingThreshold)}.
+      </p>
+    </div>
+    </div>
   );
 }

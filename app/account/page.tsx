@@ -440,7 +440,7 @@ function FavoritesTab() {
               className="flex items-center gap-3 rounded-2xl border border-gray-100 p-3 transition hover:border-pink-200 hover:bg-pink-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-600"
             >
               <Image
-                src={product.image || product.images?.[0] || "/assets/hero-glowify.svg"}
+                src={product.images?.[0] || product.image || "/assets/products/hydraglow-serum.jpg"}
                 alt=""
                 width={56}
                 height={56}

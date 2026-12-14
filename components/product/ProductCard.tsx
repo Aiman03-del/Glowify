@@ -9,8 +9,10 @@ import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useCompare } from "@/context/CompareContext";
 import { useUI } from "@/context/UIContext";
+import { useOverride, withOverride } from "@/lib/useOverride";
 
-export default function ProductCard({ product }: { product: Product }) {
+export default function ProductCard({ product: baseProduct }: { product: Product }) {
+  const product = withOverride(baseProduct, useOverride(baseProduct.id));
   const { addToCart } = useCart();
   const { openCart } = useUI();
   const { addToWishlist, removeFromWishlist, isWishlisted } = useWishlist();

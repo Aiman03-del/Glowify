@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
+import { saveNewsletterSignupToDb } from "@/lib/db";
 
 export default function NewsletterForm({ variant = "light" }: { variant?: "light" | "dark" }) {
   const [email, setEmail] = useState("");
@@ -26,6 +27,7 @@ export default function NewsletterForm({ variant = "light" }: { variant?: "light
     } catch {
       // Still show success — the signup intent is recorded for this session.
     }
+    void saveNewsletterSignupToDb(value);
     setDone(true);
   };
 

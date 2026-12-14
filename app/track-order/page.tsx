@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Loader2, PackageSearch, Search } from "lucide-react";
 
 import { findOrder, loadOrders, type Order } from "@/lib/orders";
+import { fetchOrderFromDb } from "@/lib/db";
 import { formatPrice, site } from "@/lib/site";
 import { StatusBadge, StatusTimeline, formatOrderDate } from "@/components/checkout/orderUi";
 
@@ -50,7 +51,7 @@ function TrackContent() {
     }
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const nextErrors: typeof errors = {};
     if (!orderId.trim()) nextErrors.orderId = "Enter your order ID, e.g. GLW-ABC123.";
@@ -65,7 +66,7 @@ function TrackContent() {
       return;
     }
 
-    const found = findOrder(orderId.trim());
+    const found = findOrder(orderId.trim()) ?? (await fetchOrderFromDb(orderId.trim())) ?? undefined;
     const phoneMatches =
       found && normalizePhone(found.customer.phone) === normalizePhone(phone);
     setResult(phoneMatches ? found : null);

@@ -19,6 +19,7 @@ import { useCart } from "@/context/CartContext";
 import { useAuthUser } from "@/components/auth/AuthShell";
 import { formatPrice, site } from "@/lib/site";
 import { makeOrderId, saveOrder, type Order } from "@/lib/orders";
+import { saveOrderToDb } from "@/lib/db";
 import {
   confirmCardPayment,
   createPaymentIntent,
@@ -385,6 +386,7 @@ export default function CheckoutForm() {
     };
 
     saveOrder(order);
+    await saveOrderToDb(order);
     if (saveThisAddress) {
       addAddress({
         label: fields.area.trim() || "Home",

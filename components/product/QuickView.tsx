@@ -47,7 +47,7 @@ export default function QuickView({
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center p-0 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={`Quick view: ${product.name}`}>
       <button aria-label="Close quick view" onClick={onClose} className="absolute inset-0 bg-black/50" />
-      <div className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-3xl bg-white shadow-xl sm:rounded-3xl">
+      <div className="relative max-h-[calc(100dvh-1rem)] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-t-3xl bg-white pb-2 shadow-xl sm:max-h-[calc(100dvh-3rem)] sm:rounded-3xl">
         <button
           onClick={onClose}
           aria-label="Close quick view"
@@ -56,7 +56,7 @@ export default function QuickView({
           <X className="h-5 w-5" />
         </button>
         <div className="grid sm:grid-cols-2">
-          <div className="relative aspect-[6/7] bg-pink-50 sm:aspect-auto sm:min-h-[480px]">
+          <div className="relative aspect-[4/3] bg-pink-50 sm:aspect-auto sm:min-h-[420px]">
             <Image src={product.images[0]} alt={product.name} fill sizes="(max-width:640px) 100vw, 384px" className="object-cover" />
           </div>
           <div className="flex flex-col p-6">

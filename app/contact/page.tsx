@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { CheckCircle2, Clock, HelpCircle, Mail, MapPin, MessageCircle, Send } from "lucide-react";
 import { site } from "@/lib/site";
+import { saveContactMessageToDb } from "@/lib/db";
 
 const SUBJECTS = ["Order help", "Product advice", "Delivery question", "Return or refund", "Something else"];
 
@@ -29,6 +30,7 @@ export default function ContactPage() {
       list.unshift({ ...form, createdAt: new Date().toISOString() });
       localStorage.setItem("glowify-messages", JSON.stringify(list));
     } catch { /* message still counts as sent for this session */ }
+    void saveContactMessageToDb({ name: form.name.trim(), email: form.email.trim(), subject: form.subject, message: form.message.trim() });
     setSent(true);
   };
 

@@ -6,6 +6,7 @@ import { CompareProvider } from "@/context/CompareContext";
 import PageTransition from "@/components/layout/PageTransition";
 import Footer from "@/components/layout/Footer";
 import ClientInjections from "@/components/layout/ClientInjections";
+import DbSync from "@/components/layout/DbSync";
 import Navbar from "@/components/layout/Navbar";
 import { Toaster } from "@/components/ui/sonner";
 import { site } from "@/lib/site";
@@ -62,6 +63,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <div aria-hidden className="h-[7.5rem] md:h-32" />
                 <Toaster position="bottom-left" richColors closeButton />
                 <ClientInjections />
+                <DbSync />
                 <div id="main">
                   <PageTransition>{children}</PageTransition>
                 </div>

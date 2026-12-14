@@ -9,8 +9,9 @@ export type Product = {
   badge?: string; isNew?: boolean; createdAt: string;
 };
 
-// Catalog data. Structured so a database (e.g. Firestore) can replace this
-// list later without changing the pages that read it.
+// Catalog seed data. The same six products are seeded into Firestore from
+// the admin dashboard; this bundled copy keeps the storefront fast and
+// working even if the database is briefly unreachable.
 export const products: Product[] = [
   {
     "id": 1,
@@ -46,9 +47,8 @@ export const products: Product[] = [
     ],
     "howToUse": "Apply 3-4 drops to clean, slightly damp skin morning and night. Follow with moisturizer.",
     "images": [
-      "/assets/products/hydraglow-serum.svg",
-      "/assets/products/hydraglow-serum-2.svg",
-      "/assets/products/hydraglow-serum-3.svg"
+      "/assets/products/hydraglow-serum.jpg",
+      "/assets/products/hydraglow-serum-2.jpg"
     ],
     "variants": {
       "size": [
@@ -108,9 +108,8 @@ export const products: Product[] = [
     ],
     "howToUse": "Massage a pea-sized amount over face and neck after serum, morning and night.",
     "images": [
-      "/assets/products/rose-radiance-cream.svg",
-      "/assets/products/rose-radiance-cream-2.svg",
-      "/assets/products/rose-radiance-cream-3.svg"
+      "/assets/products/rose-radiance-cream.jpg",
+      "/assets/products/rose-radiance-cream-2.jpg"
     ],
     "variants": {
       "size": [
@@ -165,9 +164,8 @@ export const products: Product[] = [
     ],
     "howToUse": "Apply to lips as needed, and a thicker layer before bed.",
     "images": [
-      "/assets/products/lush-lips-balm.svg",
-      "/assets/products/lush-lips-balm-2.svg",
-      "/assets/products/lush-lips-balm-3.svg"
+      "/assets/products/lush-lips-balm.jpg",
+      "/assets/products/lush-lips-balm-2.jpg"
     ],
     "variants": {
       "flavor": [
@@ -214,9 +212,8 @@ export const products: Product[] = [
     ],
     "howToUse": "Massage onto wet skin for 60 seconds, rinse with lukewarm water.",
     "images": [
-      "/assets/products/gentle-foam-cleanser.svg",
-      "/assets/products/gentle-foam-cleanser-2.svg",
-      "/assets/products/gentle-foam-cleanser-3.svg"
+      "/assets/products/gentle-foam-cleanser.jpg",
+      "/assets/products/gentle-foam-cleanser-2.jpg"
     ],
     "variants": {
       "size": [
@@ -236,116 +233,6 @@ export const products: Product[] = [
       }
     },
     "badge": "Bestseller"
-  },
-  {
-    "id": 5,
-    "slug": "vitamin-c-serum",
-    "sku": "GLW-SER-005",
-    "name": "Vitamin C Brightening Serum",
-    "price": 34,
-    "category": "Serum",
-    "skinTypes": [
-      "Dry",
-      "Oily",
-      "Combination"
-    ],
-    "concerns": [
-      "Dark Spots",
-      "Dullness"
-    ],
-    "tags": [
-      "Cruelty-Free"
-    ],
-    "ingredients": [
-      "Vitamin C",
-      "Ferulic Acid",
-      "Vitamin E"
-    ],
-    "description": "A stable vitamin C serum that visibly brightens dull skin and fades the look of dark spots over 4-8 weeks.",
-    "benefits": [
-      "Brighter, more even tone",
-      "Fades post-acne marks",
-      "Antioxidant protection for daytime"
-    ],
-    "howToUse": "Apply 3 drops in the morning before moisturizer and sunscreen. Start 3x a week if sensitive.",
-    "images": [
-      "/assets/products/vitamin-c-serum.svg",
-      "/assets/products/vitamin-c-serum-2.svg",
-      "/assets/products/vitamin-c-serum-3.svg"
-    ],
-    "variants": {
-      "size": [
-        "30ml",
-        "50ml"
-      ]
-    },
-    "stock": 29,
-    "rating": 4.5,
-    "reviewCount": 87,
-    "createdAt": "2025-09-15",
-    "compareAtPrice": 42,
-    "variantPrices": {
-      "size": {
-        "30ml": 34,
-        "50ml": 49
-      }
-    },
-    "isNew": true
-  },
-  {
-    "id": 6,
-    "slug": "ceramide-moisturizer",
-    "sku": "GLW-CRM-006",
-    "name": "Ceramide Barrier Moisturizer",
-    "price": 27,
-    "category": "Moisturizer",
-    "skinTypes": [
-      "Dry",
-      "Sensitive",
-      "Combination"
-    ],
-    "concerns": [
-      "Dryness",
-      "Sensitivity"
-    ],
-    "tags": [
-      "Fragrance-Free",
-      "Dermatologist Tested"
-    ],
-    "ingredients": [
-      "Ceramide NP",
-      "Cholesterol",
-      "Oat Extract"
-    ],
-    "description": "A barrier-first moisturizer with ceramides and oat that comforts sensitive, over-exfoliated or winter-dry skin.",
-    "benefits": [
-      "Repairs a weakened barrier",
-      "Reduces stinging and tightness",
-      "Rich but never greasy"
-    ],
-    "howToUse": "Apply generously after serum. Layer twice on very dry areas.",
-    "images": [
-      "/assets/products/ceramide-moisturizer.svg",
-      "/assets/products/ceramide-moisturizer-2.svg",
-      "/assets/products/ceramide-moisturizer-3.svg"
-    ],
-    "variants": {
-      "size": [
-        "50ml",
-        "100ml"
-      ]
-    },
-    "stock": 52,
-    "rating": 4.9,
-    "reviewCount": 154,
-    "createdAt": "2025-04-11",
-    "variantPrices": {
-      "size": {
-        "50ml": 27,
-        "100ml": 45
-      }
-    },
-    "badge": "Top Rated"
   },
   {
     "id": 7,
@@ -381,9 +268,8 @@ export const products: Product[] = [
     ],
     "howToUse": "Use two finger-lengths as the last morning step. Reapply every 2-3 hours outdoors.",
     "images": [
-      "/assets/products/sunscreen-spf50.svg",
-      "/assets/products/sunscreen-spf50-2.svg",
-      "/assets/products/sunscreen-spf50-3.svg"
+      "/assets/products/daily-shield-sunscreen.jpg",
+      "/assets/products/daily-shield-sunscreen-2.jpg"
     ],
     "variants": {
       "size": [
@@ -403,59 +289,6 @@ export const products: Product[] = [
       }
     },
     "badge": "Bestseller"
-  },
-  {
-    "id": 8,
-    "slug": "clay-mask",
-    "sku": "GLW-MSK-008",
-    "name": "Pink Clay Mask",
-    "price": 24,
-    "category": "Mask",
-    "skinTypes": [
-      "Oily",
-      "Combination"
-    ],
-    "concerns": [
-      "Pores",
-      "Acne",
-      "Dullness"
-    ],
-    "tags": [
-      "Cruelty-Free"
-    ],
-    "ingredients": [
-      "Pink Clay",
-      "Kaolin",
-      "Rosehip"
-    ],
-    "description": "A creamy clay mask that draws out excess oil and clears congested pores without cracking or over-drying.",
-    "benefits": [
-      "Visibly smaller-looking pores",
-      "Calmer, less shiny T-zone",
-      "Rinses off easily, no harsh scrubbing"
-    ],
-    "howToUse": "Apply a thin layer 1-2 times a week, leave 10 minutes, rinse before it fully dries.",
-    "images": [
-      "/assets/products/clay-mask.svg",
-      "/assets/products/clay-mask-2.svg",
-      "/assets/products/clay-mask-3.svg"
-    ],
-    "variants": {
-      "size": [
-        "75ml",
-        "150ml"
-      ]
-    },
-    "stock": 41,
-    "rating": 4.4,
-    "reviewCount": 63,
-    "createdAt": "2025-06-19",
-    "variantPrices": {
-      "size": {
-        "75ml": 24,
-        "150ml": 39
-      }
-    }
   },
   {
     "id": 9,
@@ -489,9 +322,8 @@ export const products: Product[] = [
     ],
     "howToUse": "Pat into skin with hands right after cleansing, before serum.",
     "images": [
-      "/assets/products/toner.svg",
-      "/assets/products/toner-2.svg",
-      "/assets/products/toner-3.svg"
+      "/assets/products/rose-water-toner.jpg",
+      "/assets/products/rose-water-toner-2.jpg"
     ],
     "variants": {
       "size": [
@@ -509,173 +341,9 @@ export const products: Product[] = [
         "250ml": 26
       }
     }
-  },
-  {
-    "id": 10,
-    "slug": "eye-cream",
-    "sku": "GLW-EYE-010",
-    "name": "Bright Eyes Cream",
-    "price": 26,
-    "category": "Eye Care",
-    "skinTypes": [
-      "Dry",
-      "Sensitive",
-      "Combination"
-    ],
-    "concerns": [
-      "Dark Spots",
-      "Dullness"
-    ],
-    "tags": [
-      "Fragrance-Free"
-    ],
-    "ingredients": [
-      "Caffeine",
-      "Peptides",
-      "Niacinamide"
-    ],
-    "description": "A gentle eye cream with caffeine and peptides for puffiness, dark circles and fine lines around the eyes.",
-    "benefits": [
-      "De-puffs morning eyes",
-      "Brightens dark circles over time",
-      "Safe for sensitive eye area"
-    ],
-    "howToUse": "Tap a rice-grain amount around each eye with your ring finger, morning and night.",
-    "images": [
-      "/assets/products/eye-cream.svg",
-      "/assets/products/eye-cream-2.svg",
-      "/assets/products/eye-cream-3.svg"
-    ],
-    "variants": {
-      "size": [
-        "15ml",
-        "30ml"
-      ]
-    },
-    "stock": 33,
-    "rating": 4.5,
-    "reviewCount": 58,
-    "createdAt": "2025-10-01",
-    "compareAtPrice": 32,
-    "variantPrices": {
-      "size": {
-        "15ml": 26,
-        "30ml": 44
-      }
-    },
-    "isNew": true
-  },
-  {
-    "id": 11,
-    "slug": "body-lotion",
-    "sku": "GLW-BDY-011",
-    "name": "Silk Body Lotion",
-    "price": 21,
-    "category": "Body Care",
-    "skinTypes": [
-      "Dry",
-      "Sensitive"
-    ],
-    "concerns": [
-      "Dryness"
-    ],
-    "tags": [
-      "Cruelty-Free"
-    ],
-    "ingredients": [
-      "Shea Butter",
-      "Urea",
-      "Almond Oil"
-    ],
-    "description": "A fast-absorbing body lotion that keeps arms, legs and elbows soft through dry winter air.",
-    "benefits": [
-      "48-hour moisture",
-      "Absorbs in under a minute",
-      "Soft, clean scent"
-    ],
-    "howToUse": "Apply after shower on slightly damp skin.",
-    "images": [
-      "/assets/products/body-lotion.svg",
-      "/assets/products/body-lotion-2.svg",
-      "/assets/products/body-lotion-3.svg"
-    ],
-    "variants": {
-      "size": [
-        "250ml",
-        "400ml"
-      ],
-      "scent": [
-        "Vanilla",
-        "Unscented"
-      ]
-    },
-    "stock": 57,
-    "rating": 4.6,
-    "reviewCount": 74,
-    "createdAt": "2025-07-14",
-    "variantPrices": {
-      "size": {
-        "250ml": 21,
-        "400ml": 31
-      }
-    }
-  },
-  {
-    "id": 12,
-    "slug": "night-repair",
-    "sku": "GLW-CRM-012",
-    "name": "Night Repair Cream",
-    "price": 39,
-    "category": "Moisturizer",
-    "skinTypes": [
-      "Dry",
-      "Combination"
-    ],
-    "concerns": [
-      "Dullness",
-      "Dark Spots"
-    ],
-    "tags": [
-      "Cruelty-Free"
-    ],
-    "ingredients": [
-      "Retinal 0.05%",
-      "Squalane",
-      "Bakuchiol"
-    ],
-    "description": "A gentle overnight cream with encapsulated retinal for smoother texture and a more even tone while you sleep.",
-    "benefits": [
-      "Smoother texture in 4 weeks",
-      "Gentler than classic retinol",
-      "Wakes skin up soft, not flaky"
-    ],
-    "howToUse": "Pea-sized amount at night, 2-3 times a week to start. Always use sunscreen in the morning.",
-    "images": [
-      "/assets/products/night-repair.svg",
-      "/assets/products/night-repair-2.svg",
-      "/assets/products/night-repair-3.svg"
-    ],
-    "variants": {
-      "size": [
-        "30ml",
-        "50ml"
-      ]
-    },
-    "stock": 8,
-    "rating": 4.7,
-    "reviewCount": 46,
-    "createdAt": "2025-11-05",
-    "compareAtPrice": 48,
-    "variantPrices": {
-      "size": {
-        "30ml": 39,
-        "50ml": 55
-      }
-    },
-    "badge": "Low Stock",
-    "isNew": true
   }
 ];
+
 
 export const categories = Array.from(new Set(products.map((p) => p.category)));
 export const concerns = Array.from(new Set(products.flatMap((p) => p.concerns)));

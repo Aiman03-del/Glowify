@@ -21,6 +21,7 @@ import { useCart } from "@/context/CartContext";
 import { useUI } from "@/context/UIContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useCompare } from "@/context/CompareContext";
+import { useOverride, withOverride } from "@/lib/useOverride";
 
 function deliveryWindow() {
   const fmt = (d: Date) =>
@@ -30,7 +31,9 @@ function deliveryWindow() {
   return `${fmt(from)} – ${fmt(to)}`;
 }
 
-export default function ProductDetail({ product }: { product: Product }) {
+export default function ProductDetail({ product: baseProduct }: { product: Product }) {
+  const override = useOverride(baseProduct.id);
+  const product = withOverride(baseProduct, override);
   const router = useRouter();
   const { addToCart } = useCart();
   const { openCart } = useUI();
@@ -76,7 +79,7 @@ export default function ProductDetail({ product }: { product: Product }) {
     };
   }, [lightbox, product.images.length]);
 
-  const price = getProductPrice(product, options);
+  const price = override.price ?? getProductPrice(baseProduct, options);
   const compareAt = product.compareAtPrice;
   const salePct = compareAt && compareAt > price
     ? Math.round((1 - price / compareAt) * 100) : 0;

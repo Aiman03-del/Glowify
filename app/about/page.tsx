@@ -66,7 +66,7 @@ export default function AboutPage() {
           </div>
         </div>
         <div className="relative aspect-[900/760] overflow-hidden rounded-[2rem] shadow-xl shadow-pink-900/10 ring-1 ring-pink-100">
-          <Image src="/assets/hero-glowify.svg" alt="Illustration of the Glowify skincare collection"
+          <Image src="/assets/products/rose-water-toner.jpg" alt="Glowify Rose Water Toner with rose petals"
             fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
         </div>
       </div>

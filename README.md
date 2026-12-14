@@ -1,7 +1,7 @@
 # Glowify
 
 A skincare storefront built with Next.js, React and Tailwind CSS. Customers can
-browse a 12-product catalog, filter by category, skin type and concern, compare
+browse a 6-product catalog, filter by category, skin type and concern, compare
 products, take a skin quiz, save favorites, and check out as a guest with Cash
 on Delivery, bKash, Nagad, or card payment in Stripe test mode.
 
@@ -56,6 +56,23 @@ For Google sign-in to work, enable the Google provider in
 Firebase console > Authentication > Sign-in method, and add your domain under
 Authentication > Settings > Authorized domains.
 
+### Database (Cloud Firestore)
+
+Orders, reviews, contact messages, newsletter signups and shop settings
+(announcement, coupons, price/stock overrides) are stored in Cloud Firestore,
+so they work across devices. The six-product catalogue is seeded from the
+admin dashboard with the "Sync catalogue to database" button.
+
+One-time setup in the Firebase console:
+
+1. Build > Firestore Database > Create database (production mode).
+2. Firestore Database > Rules — paste the contents of `firestore.rules`
+   from this repo and publish.
+3. Sign in to `/admin` with Google and click "Sync catalogue to database".
+
+If Firestore is unreachable the storefront falls back to its bundled
+catalogue and on-device storage, so the shop never breaks.
+
 ### Stripe test mode
 
 Checkout includes a card option that runs in test mode — no real charge is made.
@@ -74,7 +91,7 @@ numbers, delivery charges, promo codes and social links — live in one file:
 
 - Next.js 16 (App Router), React 19, TypeScript
 - Tailwind CSS 4, Framer Motion, Lucide icons, Sonner toasts
-- Firebase Authentication (Google sign-in)
+- Firebase Authentication (Google sign-in) and Cloud Firestore
 - Deployed on Vercel from GitHub
 
 ## Scripts

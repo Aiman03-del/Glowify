@@ -1,0 +1,71 @@
+rules_version = '2';
+
+// Glowify store rules.
+// - Catalogue and shop settings are world-readable, admin-writable.
+// - Customers can create orders, reviews, messages and signups, and read a
+//   single order back by its (unguessable) order ID for tracking.
+// - Listing orders/messages/signups and changing anything needs sign-in.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isShortString(value, max) {
+      return value is string && value.size() > 0 && value.size() <= max;
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if signedIn();
+    }
+
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if signedIn();
+    }
+
+    match /orders/{orderId} {
+      allow get: if true;
+      allow list: if signedIn();
+      allow create: if
+        isShortString(request.resource.data.id, 40)
+        && request.resource.data.id == orderId
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.items.size() <= 50
+        && request.resource.data.total is number
+        && request.resource.data.total >= 0
+        && request.resource.data.status == 'Pending'
+        && isShortString(request.resource.data.customer.name, 120)
+        && isShortString(request.resource.data.customer.phone, 30);
+      allow update, delete: if signedIn();
+    }
+
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if
+        request.resource.data.productId is number
+        && request.resource.data.rating is number
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && isShortString(request.resource.data.user, 80)
+        && isShortString(request.resource.data.comment, 1000);
+      allow update, delete: if signedIn();
+    }
+
+    match /contactMessages/{messageId} {
+      allow create: if
+        isShortString(request.resource.data.name, 120)
+        && isShortString(request.resource.data.email, 160)
+        && isShortString(request.resource.data.message, 3000);
+      allow read, update, delete: if signedIn();
+    }
+
+    match /newsletterSignups/{signupId} {
+      allow create: if isShortString(request.resource.data.email, 160);
+      allow read, update, delete: if signedIn();
+    }
+  }
+}

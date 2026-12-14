@@ -7,6 +7,8 @@ import { useSearchParams } from "next/navigation";
 import { CheckCircle2, Loader2, MapPin, PackageSearch, Printer } from "lucide-react";
 
 import { findOrder, type Order } from "@/lib/orders";
+import { fetchOrderFromDb } from "@/lib/db";
+import { getProductById } from "@/lib/products";
 import { formatPrice, site } from "@/lib/site";
 import { StatusBadge, StatusTimeline, formatOrderDate, formatOrderDateTime } from "@/components/checkout/orderUi";
 
@@ -80,8 +82,12 @@ function ConfirmationContent() {
   const [order, setOrder] = useState<Order | null | undefined>(undefined);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage read after mount (hydration-safe)
-    setOrder(id ? (findOrder(id) ?? null) : null);
+    let live = true;
+    const local = id ? findOrder(id) : undefined;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- local cache read after mount
+    if (local) { setOrder(local); return; }
+    fetchOrderFromDb(id).then((remote) => { if (live) setOrder(remote); });
+    return () => { live = false; };
   }, [id]);
 
   if (order === undefined) {
@@ -102,9 +108,8 @@ function ConfirmationContent() {
         <p className="mt-2 text-sm text-gray-600">
           {id ? (
             <>
-              There&rsquo;s no order <strong>{id}</strong> saved on this device. Orders are stored on
-              the device you checked out with, so please open this link there — or track it with
-              your order ID and phone number.
+              We couldn&rsquo;t find an order with ID <strong>{id}</strong>. Please check the ID, or
+              track it with your order ID and phone number.
             </>
           ) : (
             "This page needs an order ID. You can look your order up on the tracking page."
@@ -171,9 +176,9 @@ function ConfirmationContent() {
           <ul className="mt-3 divide-y divide-gray-100">
             {order.items.map((item, i) => (
               <li key={`${item.productId}-${i}`} className="flex items-center gap-3 py-3">
-                {item.image ? (
+                {(getProductById(item.productId)?.images[0] || item.image) ? (
                   <Image
-                    src={item.image}
+                    src={getProductById(item.productId)?.images[0] || item.image!}
                     alt=""
                     width={48}
                     height={48}

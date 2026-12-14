@@ -55,8 +55,8 @@ export default function Hero() {
         <div className="relative mx-auto w-full max-w-xl">
           <div className="relative aspect-[900/760] overflow-hidden rounded-[2rem] shadow-xl shadow-pink-900/10 ring-1 ring-pink-100">
             <Image
-              src="/assets/hero-glowify.svg"
-              alt="Illustration of the Glowify skincare collection — serum, cream and sunscreen"
+              src="/assets/products/hydraglow-serum.jpg"
+              alt="Glowify HydraGlow Serum bottle on a soft pink background"
               fill
               priority
               sizes="(max-width: 1024px) 100vw, 50vw"

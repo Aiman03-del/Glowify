@@ -17,6 +17,10 @@ import {
   removeCustomCoupon, saveAnnouncement, saveCustomCoupon, saveOverride,
   type CustomCoupon, type ProductOverride,
 } from "@/lib/adminStore";
+import {
+  fetchOrdersFromDb, fetchShopSettings, saveShopSettings, seedProductsToDb,
+  updateOrderStatusInDb, type ShopSettings,
+} from "@/lib/db";
 
 const STATUSES: OrderStatus[] = ["Pending", "Confirmed", "Shipped", "Delivered", "Cancelled"];
 const TABS = [
@@ -52,6 +56,38 @@ export default function AdminPage() {
   }, []);
 
   if (!auth && !authReady) setAuthReady(true);
+
+  // Load the real database once signed in: orders placed on any device and
+  // shop settings saved earlier. Local data stays as an offline fallback.
+  useEffect(() => {
+    if (!user) return;
+    let live = true;
+    fetchOrdersFromDb().then((remote) => {
+      if (!live || !remote) return;
+      setOrders((local) => {
+        const byId = new Map(local.map((o) => [o.id, o]));
+        for (const o of remote) byId.set(o.id, o);
+        return [...byId.values()].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+      });
+    });
+    fetchShopSettings().then((settings) => {
+      if (!live || !settings) return;
+      if (settings.overrides) {
+        const parsed = Object.fromEntries(
+          Object.entries(settings.overrides).map(([k, v]) => [Number(k), v]),
+        ) as Record<number, ProductOverride>;
+        setOverrides(parsed);
+        localStorage.setItem("glowify-product-overrides", JSON.stringify(parsed));
+      }
+      if (settings.coupons) {
+        setCoupons(settings.coupons);
+        localStorage.setItem("glowify-custom-coupons", JSON.stringify(settings.coupons));
+      }
+      if (settings.announcement != null) setAnnouncement(settings.announcement);
+    });
+    return () => { live = false; };
+  }, [user]);
+
 
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
   if (user && loadedFor !== user.uid) {
@@ -93,7 +129,13 @@ export default function AdminPage() {
     );
   }
 
-  const changeStatus = (id: string, status: OrderStatus) => setOrders(updateOrderStatus(id, status));
+  const changeStatus = (id: string, status: OrderStatus) => {
+    setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status } : o)));
+    updateOrderStatus(id, status);
+    void updateOrderStatusInDb(id, status);
+  };
+
+  const persistSettings = (partial: ShopSettings) => { void saveShopSettings(partial); };
 
   const exportCsv = () => {
     const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
@@ -130,10 +172,20 @@ export default function AdminPage() {
           <h1 className="mt-1 font-display text-4xl font-bold text-pink-950">Store dashboard</h1>
           <p className="mt-1 text-gray-600">Signed in as {user.email}</p>
         </div>
+        <div className="flex flex-wrap gap-2">
+        <button type="button"
+          onClick={async () => {
+            const ok = await seedProductsToDb(products);
+            note(ok ? "Catalogue synced to the database." : "Could not reach the database — check Firestore is enabled.");
+          }}
+          className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-pink-900 ring-1 ring-pink-300 transition hover:bg-pink-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-700">
+          Sync catalogue to database
+        </button>
         <button type="button" onClick={exportCsv} disabled={orders.length === 0}
           className="inline-flex items-center gap-2 rounded-full bg-pink-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-pink-800 disabled:cursor-not-allowed disabled:bg-gray-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-700">
           <Download className="h-4 w-4" aria-hidden /> Export orders CSV
         </button>
+        </div>
       </div>
 
       {savedNote && (
@@ -239,11 +291,15 @@ export default function AdminPage() {
                     baseStock={p.stock}
                     override={overrides[p.id]}
                     onSave={(price, stock) => {
-                      setOverrides(saveOverride(p.id, { price, stock }));
+                      const next = saveOverride(p.id, { price, stock });
+                      setOverrides(next);
+                      persistSettings({ overrides: next });
                       note(`${p.name} updated.`);
                     }}
                     onReset={() => {
-                      setOverrides(clearOverride(p.id));
+                      const next = clearOverride(p.id);
+                      setOverrides(next);
+                      persistSettings({ overrides: next });
                       note(`${p.name} reset to catalogue values.`);
                     }}
                   />
@@ -277,7 +333,7 @@ export default function AdminPage() {
                   <span className="flex items-center gap-3">
                     <span className="font-bold text-pink-800">{c.percent}% off</span>
                     <button type="button" aria-label={`Delete coupon ${c.code}`}
-                      onClick={() => { setCoupons(removeCustomCoupon(c.code)); note(`Coupon ${c.code} deleted.`); }}
+                      onClick={() => { const next = removeCustomCoupon(c.code); setCoupons(next); persistSettings({ coupons: next }); note(`Coupon ${c.code} deleted.`); }}
                       className="rounded-full p-1.5 text-red-700 transition hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-700">
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -287,7 +343,7 @@ export default function AdminPage() {
             </ul>
           </div>
           <CouponForm
-            onAdd={(coupon) => { setCoupons(saveCustomCoupon(coupon)); note(`Coupon ${coupon.code.toUpperCase()} saved.`); }}
+            onAdd={(coupon) => { const next = saveCustomCoupon(coupon); setCoupons(next); persistSettings({ coupons: next }); note(`Coupon ${coupon.code.toUpperCase()} saved.`); }}
           />
         </section>
       )}
@@ -304,6 +360,7 @@ export default function AdminPage() {
             onSubmit={(e: FormEvent) => {
               e.preventDefault();
               saveAnnouncement(announcement);
+              persistSettings({ announcement: announcement.trim() });
               note(announcement.trim() ? "Announcement updated — it now shows at the top of the store." : "Announcement reset to the default message.");
             }}
           >

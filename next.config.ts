@@ -2,7 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    formats: ["image/avif", "image/webp"],
+    // Serve images directly: the deployment's image-optimization quota is
+    // exhausted (optimizer returns 402), which broke every product photo.
+    // Product photos are pre-compressed, so direct serving stays fast.
+    unoptimized: true,
     dangerouslyAllowSVG: true,
     contentDispositionType: "attachment",
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
