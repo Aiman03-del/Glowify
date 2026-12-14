@@ -84,7 +84,7 @@ export default function ProductDetail({ product }: { product: Product }) {
   const low = !out && product.stock <= 10;
   const wished = isWishlisted(product.id);
   const inCompare = compareSelected(product.id);
-  const estimate = useMemo(deliveryWindow, []);
+  const estimate = useMemo(() => deliveryWindow(), []);
 
   const add = () => addToCart({ product, quantity: qty, options, price });
 

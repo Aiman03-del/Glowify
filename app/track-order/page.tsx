@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Loader2, PackageSearch, Search } from "lucide-react";
@@ -17,6 +17,9 @@ function normalizePhone(raw: string): string {
   return digits;
 }
 
+const EMPTY_ORDERS: Order[] = [];
+let recentCache: { raw: string; orders: Order[] } = { raw: "", orders: EMPTY_ORDERS };
+
 function TrackContent() {
   const searchParams = useSearchParams();
   const [orderId, setOrderId] = useState("");
@@ -24,22 +27,28 @@ function TrackContent() {
   const [errors, setErrors] = useState<{ orderId?: string; phone?: string }>({});
   const [result, setResult] = useState<Order | null>(null);
   const [searched, setSearched] = useState(false);
-  const [recent, setRecent] = useState<Order[]>([]);
-
-  useEffect(() => {
-    setRecent(loadOrders().slice(0, 3));
-    const fromUrl = searchParams.get("id");
-    if (fromUrl) {
-      setOrderId(fromUrl);
-      const found = findOrder(fromUrl);
-      if (found) {
-        setResult(found);
-        setSearched(true);
+  const recent = useSyncExternalStore(
+    () => () => {},
+    () => {
+      const raw = localStorage.getItem("glowify-orders") || "[]";
+      if (raw !== recentCache.raw) {
+        recentCache = { raw, orders: loadOrders().slice(0, 3) };
       }
+      return recentCache.orders;
+    },
+    () => EMPTY_ORDERS
+  );
+  const [prefilled, setPrefilled] = useState(false);
+  const fromUrl = searchParams.get("id");
+  if (fromUrl && !prefilled) {
+    setPrefilled(true);
+    setOrderId(fromUrl);
+    const found = findOrder(fromUrl);
+    if (found) {
+      setResult(found);
+      setSearched(true);
     }
-    // Only run on first load; the form handles later lookups.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
