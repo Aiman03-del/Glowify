@@ -36,3 +36,5 @@ export const site = {
 export function formatPrice(value: number): string {
   return `${site.currency}${value.toFixed(2).replace(/\.00$/, "")}`;
 }
+
+// Firebase project: glowify-1e00b (config via NEXT_PUBLIC_FIREBASE_* env vars).
