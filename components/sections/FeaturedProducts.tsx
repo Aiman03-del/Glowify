@@ -17,7 +17,7 @@ export default function FeaturedProducts() {
             Bestsellers
           </h2>
           <p className="mt-2 max-w-xl text-gray-700">
-            The eight products our customers reorder most — rated by real reviews, not by us.
+            The six products our customers reorder most — rated by real reviews, not by us.
           </p>
         </div>
         <Link href="/products"

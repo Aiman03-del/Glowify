@@ -74,7 +74,7 @@ const GROUPS: { title: string; items: { q: string; a: string }[] }[] = [
       },
       {
         q: "I have sensitive skin. Where should I start?",
-        a: "Start simple: Gentle Foam Cleanser, Ceramide Barrier Moisturizer and Daily Shield Sunscreen SPF 50. Patch test new products on your jawline for a few days, and introduce one new active at a time.",
+        a: "Start simple: Gentle Foam Cleanser, Rose Radiance Cream and Daily Shield Sunscreen SPF 50. Patch test new products on your jawline for a few days, and introduce one new active at a time.",
       },
       {
         q: "How long before I see results?",

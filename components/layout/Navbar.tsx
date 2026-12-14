@@ -24,7 +24,7 @@ const LINKS = [
   { href: "/blog", label: "Blog" },
   { href: "/contact", label: "Contact" },
 ];
-const SUGGESTIONS = ["Vitamin C", "Sunscreen", "Serum", "Moisturizer", "Cleanser"];
+const SUGGESTIONS = ["Serum", "Sunscreen", "Moisturizer", "Cleanser", "Toner"];
 const DEFAULT_ANNOUNCEMENT = `Free shipping over $${site.freeShippingThreshold} · Use code GLOW10 for 10% off`;
 
 function subscribeAnnouncement(cb: () => void) {

@@ -25,14 +25,14 @@ const REVIEWS = [
   {
     name: "Sharmin A.",
     place: "Khulna",
-    product: "Ceramide Barrier Moisturizer",
+    product: "Rose Radiance Cream",
     rating: 5,
     text: "I over-exfoliated and everything stung. This cream calmed my skin down in about ten days. It is now the one product I never run out of.",
   },
   {
     name: "Priya D.",
     place: "Rajshahi",
-    product: "Vitamin C Brightening Serum",
+    product: "HydraGlow Serum",
     rating: 4,
     text: "Took about six weeks, but the marks from old breakouts are visibly lighter. The honest timeline on their blog is exactly what happened for me.",
   },
