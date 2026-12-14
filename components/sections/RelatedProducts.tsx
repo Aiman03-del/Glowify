@@ -1,25 +1,37 @@
-"use client";
-
-import Link from "next/link";
-import Image from "next/image";
-import { motion } from "framer-motion";
-import { products } from "@/lib/products";
+import ProductCard from "@/components/product/ProductCard";
+import { getProductById, products } from "@/lib/products";
 
 export default function RelatedProducts({ currentId }: { currentId: number }) {
-  const related = products.filter((p) => p.id !== currentId).slice(0, 3);
+  const current = getProductById(currentId);
+  if (!current) return null;
+
+  const related = products
+    .filter((p) => p.id !== currentId)
+    .map((p) => ({
+      p,
+      score:
+        (p.category === current.category ? 2 : 0) +
+        p.concerns.filter((c) => current.concerns.includes(c)).length +
+        p.skinTypes.filter((s) => current.skinTypes.includes(s)).length * 0.25,
+    }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || b.p.rating - a.p.rating)
+    .slice(0, 4)
+    .map((x) => x.p);
+
+  if (!related.length) return null;
 
   return (
-    <section className="mt-12">
-      <h2 className="text-2xl font-semibold mb-6 text-gray-800">You May Also Like</h2>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <section aria-labelledby="related-heading" className="mt-16">
+      <h2 id="related-heading" className="text-2xl font-bold text-gray-900">
+        You may also like
+      </h2>
+      <p className="mt-1 text-sm text-gray-600">
+        More picks for {current.concerns.join(" and ").toLowerCase()} and similar skin.
+      </p>
+      <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
         {related.map((p) => (
-          <Link key={p.id} href={`/products/${p.id}`}>
-            <motion.div className="bg-white rounded-2xl shadow hover:shadow-lg p-4 cursor-pointer" whileHover={{ scale: 1.05 }}>
-              <Image src={p.images[0]} alt={p.name} width={600} height={360} loading="lazy" className="w-full h-48 object-cover rounded-xl mb-2" />
-              <p className="font-medium text-gray-700">{p.name}</p>
-              <p className="font-semibold text-pink-600">${p.price}</p>
-            </motion.div>
-          </Link>
+          <ProductCard key={p.id} product={p} />
         ))}
       </div>
     </section>

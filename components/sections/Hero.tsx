@@ -1,36 +1,74 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, Leaf, Sparkles, Star } from "lucide-react";
+import { products } from "@/lib/products";
 
 export default function Hero() {
-  return (
-    <section className="relative flex flex-col md:flex-row items-center justify-between gap-8 md:gap-12 max-w-7xl mx-auto px-6 py-20">
-      <motion.div
-        initial={{ opacity: 0, x: -50 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.8 }}
-        className="flex-1"
-      >
-        <h1 className="f-text-hero font-bold text-gray-800 mb-6">
-          Let Your <span className="text-pink-600">Beauty</span> Glow Naturally
-        </h1>
-        <p className="f-text-body-lg text-gray-600 mb-8">
-          Explore our exclusive collection of skincare and beauty essentials crafted with love and care.
-        </p>
-        <Button className="bg-pink-600 hover:bg-pink-700 text-white px-6 py-2 text-lg rounded-full">
-          Shop Collection
-        </Button>
-      </motion.div>
+  const totalReviews = products.reduce((a, p) => a + p.reviewCount, 0);
+  const avgRating = (products.reduce((a, p) => a + p.rating * p.reviewCount, 0) / totalReviews).toFixed(1);
 
-      <motion.img
-        initial={{ opacity: 0, x: 80 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.8, delay: 0.2 }}
-        src="/assets/hero-model.jpg"
-        alt="Glowify Model"
-        className="w-full md:w-1/2 rounded-2xl shadow-lg"
-      />
+  return (
+    <section className="overflow-hidden bg-[#fff5f8]">
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 pt-8 sm:px-6 lg:grid-cols-2 lg:pb-20 lg:pt-14">
+        <div>
+          <p className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold text-pink-900 ring-1 ring-pink-200">
+            <Leaf className="h-4 w-4 text-pink-700" aria-hidden /> Cruelty-free · Made for humid climates
+          </p>
+          <h1 className="mt-5 font-display text-4xl font-bold leading-[1.08] text-pink-950 sm:text-5xl lg:text-6xl">
+            Gentle skincare for a <span className="text-pink-700">natural glow</span>
+          </h1>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-gray-700">
+            Barrier-friendly serums, creams and no-white-cast SPF 50 with ingredients that
+            actually earn their place — niacinamide, ceramides, vitamin C. No twelve-step
+            routines, no guesswork.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/products"
+              className="inline-flex items-center gap-2 rounded-full bg-pink-700 px-7 py-3.5 font-semibold text-white shadow-sm transition hover:bg-pink-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-700">
+              Shop Collection <ArrowRight className="h-5 w-5" aria-hidden />
+            </Link>
+            <Link href="/quiz"
+              className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 font-semibold text-pink-900 ring-2 ring-pink-200 transition hover:ring-pink-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-700">
+              <Sparkles className="h-5 w-5 text-pink-700" aria-hidden /> Take the Skin Quiz
+            </Link>
+          </div>
+          <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4">
+            <div>
+              <dt className="sr-only">Average rating</dt>
+              <dd className="flex items-center gap-1.5 text-xl font-bold text-pink-950">
+                <Star className="h-5 w-5 fill-amber-400 text-amber-400" aria-hidden /> {avgRating}/5
+              </dd>
+              <dd className="text-sm text-gray-600">{totalReviews.toLocaleString()}+ verified reviews</dd>
+            </div>
+            <div>
+              <dt className="sr-only">Customers</dt>
+              <dd className="text-xl font-bold text-pink-950">25,000+</dd>
+              <dd className="text-sm text-gray-600">happy customers</dd>
+            </div>
+            <div>
+              <dt className="sr-only">Cruelty-free</dt>
+              <dd className="text-xl font-bold text-pink-950">100%</dd>
+              <dd className="text-sm text-gray-600">cruelty-free formulas</dd>
+            </div>
+          </dl>
+        </div>
+        <div className="relative mx-auto w-full max-w-xl">
+          <div className="relative aspect-[900/760] overflow-hidden rounded-[2rem] shadow-xl shadow-pink-900/10 ring-1 ring-pink-100">
+            <Image
+              src="/assets/hero-glowify.svg"
+              alt="Illustration of the Glowify skincare collection — serum, cream and sunscreen"
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="object-cover"
+            />
+          </div>
+          <p className="absolute -bottom-4 left-5 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-pink-950 shadow-lg ring-1 ring-pink-100">
+            Free shipping over $50
+            <span className="block text-xs font-medium text-gray-600">Cash on delivery · bKash · Nagad</span>
+          </p>
+        </div>
+      </div>
     </section>
   );
 }

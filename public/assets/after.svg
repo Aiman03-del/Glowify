@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 560" role="img" aria-label="Skin after routine">
+<rect width="600" height="560" fill="#fbe3ec"/><ellipse cx="300" cy="300" rx="165" ry="205" fill="#f2c9a8"/>
+<path d="M135 300 Q120 80 300 70 Q480 80 465 300 Q470 160 300 150 Q130 160 135 300Z" fill="#4a3428"/>
+<circle cx="238" cy="292" r="10" fill="#333"/><circle cx="362" cy="292" r="10" fill="#333"/>
+<path d="M205 258 Q238 244 270 258" stroke="#4a3428" stroke-width="7" fill="none" stroke-linecap="round"/>
+<path d="M330 258 Q362 244 395 258" stroke="#4a3428" stroke-width="7" fill="none" stroke-linecap="round"/>
+<path d="M262 410 Q300 436 338 410" stroke="#b04a6e" stroke-width="9" fill="none" stroke-linecap="round"/>
+<circle cx="180" cy="240" r="7" fill="#b96a5a" opacity="0.45"/><circle cx="227" cy="301" r="10" fill="#b96a5a" opacity="0.45"/><text x="300" y="536" text-anchor="middle" font-family="Arial" font-size="24" letter-spacing="4" fill="#8a4b63">AFTER</text></svg>

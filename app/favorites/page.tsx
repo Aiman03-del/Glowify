@@ -1,77 +1,49 @@
-"use client";
-
-import { useWishlist } from "@/context/WishlistContext";
+import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { Button } from "@/components/ui/button";
-import { Heart } from "lucide-react";
-import RequireAuth from "@/components/auth/RequireAuth";
+import FavoritesClient from "@/components/product/FavoritesClient";
+import Skeleton from "@/components/ui/Skeleton";
+
+export const metadata: Metadata = {
+  title: "My Favorites | Glowify",
+  description: "Your saved Glowify products. Move them to your cart or share your list with a friend.",
+  alternates: { canonical: "/favorites" },
+};
 
 export default function FavoritesPage() {
-  const { wishlist, removeFromWishlist } = useWishlist();
-
   return (
-    <RequireAuth>
-    <main className="max-w-7xl mx-auto px-6 py-12">
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold text-gray-800">My Favorites</h1>
-        <Link href="/products" className="text-pink-600 hover:underline">
-          Continue Shopping
+    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900 sm:text-4xl">My favorites</h1>
+          <p className="mt-2 text-gray-600">Products you loved, kept in one place. No account needed.</p>
+        </div>
+        <Link
+          href="/products"
+          className="inline-flex min-h-11 items-center rounded-full border border-pink-200 bg-white px-5 text-sm font-semibold text-pink-900 transition hover:bg-pink-50 focus-visible:outline-2 focus-visible:outline-pink-700"
+        >
+          Continue shopping
         </Link>
-      </div>
+      </header>
 
-      {wishlist.length === 0 ? (
-        <div className="text-center py-20">
-          <Heart className="mx-auto w-16 h-16 text-gray-300" />
-          <p className="mt-4 text-gray-500">Your wishlist is empty.</p>
-          <p className="text-sm text-gray-400">Add products you love to find them here later.</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {wishlist.map((product) => (
-            <article
-              key={product.id}
-              className="bg-white rounded-2xl shadow-lg overflow-hidden group"
-            >
-              <Link href={`/products/${product.id}`}>
-                <div className="relative">
-                  <Image
-                    src={product.images?.[0] || "/assets/hero-model.jpg"}
-                    alt={product.name}
-                    width={800}
-                    height={400}
-                    className="w-full h-64 object-cover"
-                  />
-                  <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+      <Suspense
+        fallback={
+          <div className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4" aria-busy="true" aria-label="Loading favorites">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="overflow-hidden rounded-2xl border border-pink-100 bg-white">
+                <Skeleton className="aspect-[6/7] w-full rounded-none" />
+                <div className="space-y-2.5 p-4">
+                  <Skeleton className="h-5 w-4/5" />
+                  <Skeleton className="h-4 w-1/2" />
+                  <Skeleton className="h-10 w-full rounded-full" />
                 </div>
-              </Link>
-
-              <div className="p-6">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <h2 className="text-lg font-semibold mb-1">{product.name}</h2>
-                    <p className="text-pink-600 font-bold">${product.price}</p>
-                  </div>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="text-red-500"
-                    onClick={() => removeFromWishlist(product.id)}
-                    aria-label={`Remove ${product.name} from favorites`}
-                  >
-                    <Heart className="w-6 h-6 fill-current" />
-                  </Button>
-                </div>
-                <p className="text-sm text-gray-600 mt-2 line-clamp-2">{product.description}</p>
-                <Link href={`/products/${product.id}`} className="mt-4 inline-block">
-                  <Button>View Product</Button>
-                </Link>
               </div>
-            </article>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        }
+      >
+        <FavoritesClient />
+      </Suspense>
     </main>
-    </RequireAuth>
   );
 }

@@ -1,71 +1,42 @@
-import Image from "next/image";
-import Link from "next/link";
-import { products, type Product } from "@/lib/products";
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import CompareClient from "@/components/product/CompareClient";
+import Skeleton from "@/components/ui/Skeleton";
 
-export default function ComparePage({ searchParams }: { searchParams: { ids?: string } }) {
-  const idsParam = searchParams?.ids || "";
-  const ids = idsParam.split(",").map((s) => Number(s)).filter((n) => Number.isFinite(n));
-  const selected: Product[] = products.filter((p) => ids.includes(p.id)).slice(0, 2) as Product[];
+export const metadata: Metadata = {
+  title: "Compare Products | Glowify",
+  description: "Compare Glowify skincare side by side — price, rating, ingredients, skin types and more.",
+  alternates: { canonical: "/compare" },
+};
 
+export default function ComparePage() {
   return (
-    <main className="max-w-7xl mx-auto px-6 py-12">
-      <h1 className="text-3xl font-bold text-center mb-8 text-gray-800">Compare Products</h1>
-
-      {selected.length < 2 ? (
-        <div className="text-center text-gray-600">
-          <p>You need two products to compare.</p>
-          <Link href="/products" className="text-pink-600 underline inline-block mt-2">Browse products</Link>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {selected.map((p) => (
-            <article key={p.id} className="bg-white rounded-2xl shadow p-6">
-              <div className="flex items-center gap-4 mb-4">
-                <Image
-                  src={p.images?.[0] || "/assets/hero-model.jpg"}
-                  alt={p.name}
-                  width={120}
-                  height={120}
-                  className="w-24 h-24 rounded object-cover"
-                />
-                <div>
-                  <h2 className="text-xl font-semibold text-gray-800">{p.name}</h2>
-                  <p className="text-pink-600 font-bold">${p.price}</p>
+    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <header className="text-center">
+        <h1 className="text-3xl font-bold text-gray-900 sm:text-4xl">Compare products</h1>
+        <p className="mx-auto mt-3 max-w-xl text-gray-600">
+          Not sure which one fits your skin? Put up to four products side by side
+          and check ingredients, skin types and price at a glance.
+        </p>
+      </header>
+      <Suspense
+        fallback={
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true" aria-label="Loading comparison">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="overflow-hidden rounded-3xl border border-pink-100 bg-white">
+                <Skeleton className="aspect-[6/7] w-full rounded-none" />
+                <div className="space-y-2.5 p-4">
+                  <Skeleton className="h-5 w-4/5" />
+                  <Skeleton className="h-4 w-1/2" />
+                  <Skeleton className="h-11 w-full rounded-full" />
                 </div>
               </div>
-
-              <dl className="space-y-2 text-sm">
-                <div className="flex gap-2">
-                  <dt className="w-28 text-gray-500">Category</dt>
-                  <dd className="text-gray-800">{p.category || "—"}</dd>
-                </div>
-                <div className="flex gap-2">
-                  <dt className="w-28 text-gray-500">Skin Type</dt>
-                  <dd className="text-gray-800">{(p.skinTypes || []).join(" • ") || "—"}</dd>
-                </div>
-                {p.variants && (
-                  <div className="flex gap-2">
-                    <dt className="w-28 text-gray-500">Variants</dt>
-                    <dd className="text-gray-800">
-                      {Object.entries(p.variants)
-                        .map(([k, v]) => `${k}: ${(v as string[]).join(", ")}`)
-                        .join(" • ")}
-                    </dd>
-                  </div>
-                )}
-                <div className="flex gap-2">
-                  <dt className="w-28 text-gray-500">Description</dt>
-                  <dd className="text-gray-800">{p.description}</dd>
-                </div>
-              </dl>
-
-              <div className="mt-4">
-                <Link href={`/products/${p.id}`} className="text-sm underline text-pink-600 hover:text-pink-700">View details</Link>
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        }
+      >
+        <CompareClient />
+      </Suspense>
     </main>
   );
 }

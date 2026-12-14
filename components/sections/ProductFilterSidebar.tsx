@@ -1,159 +1,120 @@
 "use client";
 
-import { useMemo } from "react";
+import { categories, concerns, products, skinTypes } from "@/lib/products";
 
-export type Filters = {
-  categories: Set<string>;
-  skinTypes: Set<string>;
-  tags: Set<string>;
-  ingredients: Set<string>;
-  price: { min: number; max: number };
+export type SortKey = "featured" | "price-asc" | "price-desc" | "rating" | "newest";
+
+export interface ProductFilters {
+  q: string;
+  cat: string;
+  skin: string;
+  concern: string;
+  tag: string;
+  price: string;
+  sort: SortKey;
+}
+
+export const emptyFilters: ProductFilters = {
+  q: "", cat: "", skin: "", concern: "", tag: "", price: "", sort: "featured",
 };
 
-interface Props {
-  allCategories: string[];
-  allSkinTypes: string[];
-  allTags: string[];
-  allIngredients: string[];
-  priceBounds: { min: number; max: number };
-  filters: Filters;
-  onChange: (next: Filters) => void;
-  onClear: () => void;
+export const priceRanges: { value: string; label: string; test: (n: number) => boolean }[] = [
+  { value: "under-20", label: "Under $20", test: (n) => n < 20 },
+  { value: "20-30", label: "$20 – $30", test: (n) => n >= 20 && n <= 30 },
+  { value: "over-30", label: "Over $30", test: (n) => n > 30 },
+];
+
+const allTags = Array.from(new Set(products.flatMap((p) => p.tags))).sort();
+
+function countBy(pred: (p: (typeof products)[number]) => boolean) {
+  return products.filter(pred).length;
+}
+
+function Group({
+  title, options, value, onPick,
+}: {
+  title: string;
+  options: { value: string; label: string; count: number }[];
+  value: string;
+  onPick: (v: string) => void;
+}) {
+  return (
+    <fieldset className="border-b border-pink-100 py-4 first:pt-0 last:border-0">
+      <legend className="float-left mb-2 text-sm font-semibold text-gray-900">{title}</legend>
+      <div className="clear-both space-y-0.5">
+        {options.map((o) => {
+          const active = value === o.value;
+          return (
+            <label
+              key={o.value}
+              className={`flex min-h-10 cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm transition hover:bg-pink-50 ${
+                active ? "bg-pink-50 font-medium text-pink-900" : "text-gray-700"
+              }`}
+            >
+              <input
+                type="checkbox"
+                checked={active}
+                onChange={() => onPick(active ? "" : o.value)}
+                className="h-4 w-4 shrink-0 accent-pink-700"
+              />
+              <span className="flex-1">{o.label}</span>
+              <span className="text-xs text-gray-500">{o.count}</span>
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
 }
 
 export default function ProductFilterSidebar({
-  allCategories,
-  allSkinTypes,
-  allTags,
-  allIngredients,
-  priceBounds,
-  filters,
-  onChange,
-  onClear,
-}: Props) {
-  const sortedCats = useMemo(() => [...allCategories].sort(), [allCategories]);
-  const sortedSkins = useMemo(() => [...allSkinTypes].sort(), [allSkinTypes]);
-  const sortedTags = useMemo(() => [...allTags].sort(), [allTags]);
-  const sortedIngs = useMemo(() => [...allIngredients].sort(), [allIngredients]);
-
-  function toggleInSet(set: Set<string>, value: string) {
-    const next = new Set(set);
-    if (next.has(value)) next.delete(value);
-    else next.add(value);
-    return next;
-  }
-
+  filters, onChange,
+}: {
+  filters: ProductFilters;
+  onChange: (patch: Partial<ProductFilters>) => void;
+}) {
   return (
-    <aside className="md:sticky md:top-24 bg-white rounded-2xl shadow p-4 md:w-64">
-      <div className="flex items-center justify-between mb-3">
-        <h3 className="font-semibold text-gray-800">Filters</h3>
-        <button
-          onClick={onClear}
-          className="text-sm text-pink-600 hover:text-pink-700 underline"
-          aria-label="Clear all filters"
-        >
-          Clear
-        </button>
-      </div>
-
-      {/* Category */}
-      <div className="mb-4">
-        <p className="text-sm font-medium text-gray-700 mb-2">Category</p>
-        <div className="space-y-1">
-          {sortedCats.map((c) => (
-            <label key={c} className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={filters.categories.has(c)}
-                onChange={() => onChange({ ...filters, categories: toggleInSet(filters.categories, c) })}
-                aria-label={`Filter by category ${c}`}
-              />
-              <span>{c}</span>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      {/* Skin Type */}
-      <div className="mb-4">
-        <p className="text-sm font-medium text-gray-700 mb-2">Skin Type</p>
-        <div className="space-y-1">
-          {sortedSkins.map((s) => (
-            <label key={s} className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={filters.skinTypes.has(s)}
-                onChange={() => onChange({ ...filters, skinTypes: toggleInSet(filters.skinTypes, s) })}
-                aria-label={`Filter by skin type ${s}`}
-              />
-              <span>{s}</span>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      {/* Tags */}
-      <div className="mb-4">
-        <p className="text-sm font-medium text-gray-700 mb-2">Tags</p>
-        <div className="space-y-1">
-          {sortedTags.map((t) => (
-            <label key={t} className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={filters.tags.has(t)}
-                onChange={() => onChange({ ...filters, tags: toggleInSet(filters.tags, t) })}
-                aria-label={`Filter by tag ${t}`}
-              />
-              <span>{t}</span>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      {/* Ingredients */}
-      <div className="mb-4">
-        <p className="text-sm font-medium text-gray-700 mb-2">Ingredients</p>
-        <div className="space-y-1 max-h-48 overflow-auto pr-1">
-          {sortedIngs.map((ing) => (
-            <label key={ing} className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={filters.ingredients.has(ing)}
-                onChange={() => onChange({ ...filters, ingredients: toggleInSet(filters.ingredients, ing) })}
-                aria-label={`Filter by ingredient ${ing}`}
-              />
-              <span>{ing}</span>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      {/* Price */}
-      <div>
-        <p className="text-sm font-medium text-gray-700 mb-2">Price Range</p>
-        <div className="flex items-center gap-2">
-          <input
-            type="number"
-            className="w-24 border rounded px-2 py-1 text-sm"
-            aria-label="Minimum price"
-            min={priceBounds.min}
-            max={filters.price.max}
-            value={filters.price.min}
-            onChange={(e) => onChange({ ...filters, price: { ...filters.price, min: Number(e.target.value || priceBounds.min) } })}
-          />
-          <span className="text-gray-500">to</span>
-          <input
-            type="number"
-            className="w-24 border rounded px-2 py-1 text-sm"
-            aria-label="Maximum price"
-            min={filters.price.min}
-            max={priceBounds.max}
-            value={filters.price.max}
-            onChange={(e) => onChange({ ...filters, price: { ...filters.price, max: Number(e.target.value || priceBounds.max) } })}
-          />
-        </div>
-        <p className="mt-1 text-xs text-gray-500">${priceBounds.min} – ${priceBounds.max}</p>
-      </div>
-    </aside>
+    <div>
+      <Group
+        title="Category"
+        value={filters.cat}
+        onPick={(v) => onChange({ cat: v })}
+        options={categories.map((c) => ({
+          value: c, label: c, count: countBy((p) => p.category === c),
+        }))}
+      />
+      <Group
+        title="Skin type"
+        value={filters.skin}
+        onPick={(v) => onChange({ skin: v })}
+        options={skinTypes.map((s) => ({
+          value: s, label: s, count: countBy((p) => p.skinTypes.includes(s)),
+        }))}
+      />
+      <Group
+        title="Concern"
+        value={filters.concern}
+        onPick={(v) => onChange({ concern: v })}
+        options={concerns.map((c) => ({
+          value: c, label: c, count: countBy((p) => p.concerns.includes(c)),
+        }))}
+      />
+      <Group
+        title="Price"
+        value={filters.price}
+        onPick={(v) => onChange({ price: v })}
+        options={priceRanges.map((r) => ({
+          value: r.value, label: r.label, count: countBy((p) => r.test(p.price)),
+        }))}
+      />
+      <Group
+        title="Good to know"
+        value={filters.tag}
+        onPick={(v) => onChange({ tag: v })}
+        options={allTags.map((t) => ({
+          value: t, label: t, count: countBy((p) => p.tags.includes(t)),
+        }))}
+      />
+    </div>
   );
 }

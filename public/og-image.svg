@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#fff7f9"/>
+  <circle cx="1010" cy="120" r="230" fill="#fce7f3"/>
+  <circle cx="120" cy="560" r="190" fill="#fce7f3"/>
+  <circle cx="920" cy="330" r="150" fill="#ffffff"/>
+  <g>
+    <rect x="872" y="215" width="96" height="210" rx="20" fill="#f9a8d4"/>
+    <rect x="900" y="172" width="40" height="48" rx="8" fill="#831843"/>
+    <rect x="890" y="285" width="60" height="74" rx="8" fill="#ffffff"/>
+    <text x="920" y="318" font-family="Georgia, serif" font-size="30" fill="#be185d" text-anchor="middle">G</text>
+    <text x="920" y="344" font-family="Arial, sans-serif" font-size="12" letter-spacing="2" fill="#9d174d" text-anchor="middle">SERUM</text>
+  </g>
+  <path d="M150 150c14 26 11 52-6 74-20-17-23-45 6-74z" fill="#be185d"/>
+  <text x="120" y="300" font-family="Georgia, serif" font-size="104" font-weight="bold" fill="#831843">Glowify</text>
+  <text x="124" y="362" font-family="Arial, sans-serif" font-size="34" fill="#4b5563">Gentle skincare for a natural glow</text>
+  <rect x="124" y="400" width="430" height="56" rx="28" fill="#be185d"/>
+  <text x="339" y="437" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#ffffff" text-anchor="middle">Free shipping over $50</text>
+</svg>

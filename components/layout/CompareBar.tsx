@@ -1,53 +1,84 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
-import { useCompare } from "@/context/CompareContext";
-import { products } from "@/lib/products";
-import { X } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Scale, Trash2, X } from "lucide-react";
+import { useCompare, COMPARE_MAX } from "@/context/CompareContext";
+import { getProductById } from "@/lib/products";
 
 export default function CompareBar() {
+  const pathname = usePathname() || "";
   const { selected, remove, clear } = useCompare();
-  if (selected.length === 0) return null;
 
-  const items = selected
-    .map((id) => products.find((p) => p.id === id))
-    .filter(Boolean);
-
-  const url = `/compare?ids=${selected.join(",")}`;
+  if (selected.length === 0 || pathname.startsWith("/compare")) return null;
+  const items = selected.map(getProductById).filter(Boolean);
 
   return (
-    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-1rem)] md:w-auto">
-      <div className="mx-auto md:mx-0 md:min-w-[580px] bg-white shadow-xl border rounded-2xl px-4 py-3 flex items-center gap-3">
-        <div className="flex items-center gap-2 overflow-x-auto">
+    <div className="fixed inset-x-0 bottom-0 z-40 px-3 pb-3 sm:px-6 sm:pb-5">
+      <div
+        role="region"
+        aria-label="Product comparison tray"
+        className="mx-auto flex max-w-3xl flex-wrap items-center gap-3 rounded-3xl border border-pink-200 bg-white/97 px-4 py-3 shadow-2xl shadow-pink-900/15 backdrop-blur"
+      >
+        <div className="flex items-center gap-2">
           {items.map((p) => (
-            <div key={p!.id} className="flex items-center gap-2 border rounded-xl px-2 py-1">
+            <span key={p!.id} className="group relative">
               <Image
-                src={p!.images?.[0] || "/assets/hero-model.jpg"}
+                src={p!.images[0]}
                 alt={p!.name}
-                width={40}
-                height={40}
-                className="w-10 h-10 rounded object-cover"
+                width={48}
+                height={56}
+                className="h-14 w-12 rounded-xl border border-pink-100 object-cover"
               />
-              <span className="text-sm text-gray-700 max-w-[120px] truncate">{p!.name}</span>
               <button
-                onClick={() => remove(p!.id)}
+                type="button"
                 aria-label={`Remove ${p!.name} from compare`}
-                className="p-1 rounded hover:bg-gray-100"
+                onClick={() => remove(p!.id)}
+                className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-pink-900 text-white shadow focus-visible:outline-2 focus-visible:outline-pink-700"
               >
-                <X className="w-4 h-4 text-gray-500" />
+                <X className="h-3 w-3" />
               </button>
-            </div>
+            </span>
+          ))}
+          {Array.from({ length: COMPARE_MAX - items.length }).map((_, i) => (
+            <span key={i} aria-hidden className="hidden h-14 w-12 rounded-xl border-2 border-dashed border-pink-200 sm:block" />
           ))}
         </div>
-        <div className="ml-auto flex items-center gap-2">
-          <button onClick={clear} className="text-xs text-gray-500 underline" aria-label="Clear compare list">
-            Clear
-          </button>
-          <Link href={url} className={`px-4 py-2 rounded-full text-white ${selected.length >= 2 ? "bg-pink-600 hover:bg-pink-700" : "bg-gray-300 cursor-not-allowed"}`} aria-disabled={selected.length < 2}>
-            Compare {selected.length}/2
-          </Link>
+
+        <div className="min-w-28 flex-1">
+          <p className="text-sm font-bold text-pink-950">
+            Compare {selected.length}/{COMPARE_MAX}
+          </p>
+          <p className="text-xs text-gray-600">
+            {selected.length < 2 ? "Add one more product to compare." : "Ready when you are."}
+          </p>
         </div>
+
+        <button
+          type="button"
+          onClick={clear}
+          className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-pink-900 transition hover:bg-pink-50 focus-visible:outline-2 focus-visible:outline-pink-700"
+        >
+          <Trash2 className="h-4 w-4" aria-hidden /> Clear
+        </button>
+        {selected.length >= 2 ? (
+          <Link
+            href="/compare"
+            className="inline-flex items-center gap-2 rounded-full bg-pink-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-pink-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-700"
+          >
+            <Scale className="h-4 w-4" aria-hidden /> Compare now
+          </Link>
+        ) : (
+          <button
+            type="button"
+            disabled
+            aria-disabled="true"
+            className="inline-flex cursor-not-allowed items-center gap-2 rounded-full bg-gray-200 px-5 py-2.5 text-sm font-semibold text-gray-500"
+          >
+            <Scale className="h-4 w-4" aria-hidden /> Compare now
+          </button>
+        )}
       </div>
     </div>
   );

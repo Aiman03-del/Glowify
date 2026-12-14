@@ -164,3 +164,19 @@
 .f-text-body-lg {
   font-size: clamp(1rem, 0.95rem + 0.6vw, 1.25rem);
 }
+
+/* Glowify storefront polish */
+body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+h1, h2, .font-display { font-family: Georgia, "Times New Roman", serif; letter-spacing: -0.01em; }
+input[type="checkbox"], input[type="radio"] { accent-color: #be185d; }
+:focus-visible { outline: 2px solid #be185d; outline-offset: 2px; }
+::selection { background: #fbcfe8; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+@media print {
+  nav, footer, .no-print { display: none !important; }
+  body { background: #fff; }
+}

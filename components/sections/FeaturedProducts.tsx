@@ -1,149 +1,34 @@
-"use client";
-
-import React, { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import Image from "next/image";
-import { useCart } from "@/context/CartContext";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { products } from "@/lib/products";
-import { toast } from "sonner";
-import { useUI } from "@/context/UIContext";
-import { Eye } from "lucide-react";
+import ProductCard from "@/components/product/ProductCard";
 
 export default function FeaturedProducts() {
-  const { addToCart } = useCart();
-  const { openCart } = useUI();
-  const containerRef = useRef<HTMLElement | null>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  // Track which content block is closest to viewport center
-  useEffect(() => {
-    const nodes = Array.from(
-      document.querySelectorAll<HTMLElement>("[data-feature-id]")
-    );
-
-    if (!nodes.length) return;
-
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        const viewportCenter = window.innerHeight / 2;
-        let closest = 0;
-        let minDist = Infinity;
-        nodes.forEach((el, i) => {
-          const rect = el.getBoundingClientRect();
-          const elCenter = rect.top + rect.height / 2;
-          const dist = Math.abs(elCenter - viewportCenter);
-          if (dist < minDist) {
-            minDist = dist;
-            closest = i;
-          }
-        });
-        setActiveIndex(closest);
-        ticking = false;
-      });
-    };
-
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, []);
-
-  // small helper for motion animation when active image changes
+  const featured = [...products]
+    .sort((a, b) => b.reviewCount * b.rating - a.reviewCount * a.rating)
+    .slice(0, 8);
 
   return (
-    <section ref={containerRef} className="max-w-7xl mx-auto px-6 py-20">
-  <h2 className="f-text-h2 font-bold text-center mb-8 text-gray-800">Featured Products</h2>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-        {/* Left column (lg only): sticky image for active item */}
-        <aside className="hidden md:flex sticky top-24 h-[60vh] items-center justify-center order-first md:order-0">
-            <div className="w-80 h-80 bg-white rounded-2xl shadow-lg flex items-center justify-center overflow-hidden">
-              <motion.div
-                key={activeIndex}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ type: "spring", stiffness: 200, damping: 20 }}
-                className="w-full h-full"
-              >
-                <Image
-                  src={products[activeIndex]?.images?.[0] || "/assets/hero-model.jpg"}
-                  alt={products[activeIndex]?.name || "Product image"}
-                  width={320}
-                  height={320}
-                  loading="lazy"
-                  className="w-full h-full object-cover"
-                />
-              </motion.div>
-            </div>
-        </aside>
-
-        {/* Right column: stacked content (scroll normally) */}
-        <div className="space-y-8">
-          {products.map((p) => (
-            <motion.article
-              key={p.id}
-              data-feature-id
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ amount: 0.4, once: false }}
-              transition={{ duration: 0.5 }}
-              className="bg-white rounded-2xl shadow-lg p-6"
-            >
-              {/* Mobile image (only small screens) */}
-              {p.images?.[0] && (
-                <div className="md:hidden -mx-6 -mt-6 mb-4">
-                  <Image
-                    src={p.images[0]}
-                    alt={p.name}
-                    width={800}
-                    height={480}
-                    loading="lazy"
-                    className="w-full h-56 object-cover"
-                  />
-                </div>
-              )}
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-xl font-semibold">{p.name}</h3>
-                <Link
-                  href={`/products/${p.id}`}
-                  aria-label={`View details: ${p.name}`}
-                  title="View details"
-                  className="p-1 rounded-full text-pink-600 hover:text-pink-700 hover:bg-pink-50"
-                >
-                  <Eye className="w-5 h-5" />
-                </Link>
-              </div>
-              <p className="text-pink-600 font-bold mb-2">${p.price}</p>
-              <p className="text-gray-600 mb-4">{p.description}</p>
-
-              <div className="flex items-center gap-3">
-                <button
-                  aria-label={`Add ${p.name} to cart`}
-                  onClick={() => {
-                    addToCart({ product: p, quantity: 1 });
-                    toast.success(`${p.name} added to cart`);
-                    openCart();
-                  }}
-                  className="bg-pink-600 text-white px-4 py-2 rounded-full hover:bg-pink-700 transition"
-                >
-                  Add to Cart
-                </button>
-
-                {/* Removed large text link; eye icon near the title now handles navigation */}
-              </div>
-            </motion.article>
-          ))}
+    <section aria-labelledby="featured-heading" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-sm font-bold uppercase tracking-wider text-pink-800">Customer favourites</p>
+          <h2 id="featured-heading" className="mt-1 font-display text-3xl font-bold text-pink-950 sm:text-4xl">
+            Bestsellers
+          </h2>
+          <p className="mt-2 max-w-xl text-gray-700">
+            The eight products our customers reorder most — rated by real reviews, not by us.
+          </p>
         </div>
-
-        
+        <Link href="/products"
+          className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 font-semibold text-pink-900 ring-2 ring-pink-200 transition hover:ring-pink-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-700">
+          View all products <ArrowRight className="h-4 w-4" aria-hidden />
+        </Link>
+      </div>
+      <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
+        {featured.map((product) => (
+          <ProductCard key={product.id} product={product} />
+        ))}
       </div>
     </section>
   );

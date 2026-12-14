@@ -1,9 +1,11 @@
 "use client";
-
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+
+export const COMPARE_MAX = 4;
 
 interface CompareContextType {
-  selected: number[]; // product IDs (max 2)
+  selected: number[];
   isSelected: (id: number) => boolean;
   toggle: (id: number) => void;
   remove: (id: number) => void;
@@ -15,35 +17,21 @@ const CompareContext = createContext<CompareContextType | null>(null);
 export function CompareProvider({ children }: { children: React.ReactNode }) {
   const [selected, setSelected] = useState<number[]>(() => {
     if (typeof window === "undefined") return [];
-    try {
-      const raw = localStorage.getItem("glowify-compare");
-      return raw ? (JSON.parse(raw) as number[]) : [];
-    } catch {
-      return [];
-    }
+    try { return JSON.parse(localStorage.getItem("glowify-compare") || "[]"); } catch { return []; }
   });
+  useEffect(() => { try { localStorage.setItem("glowify-compare", JSON.stringify(selected)); } catch {} }, [selected]);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem("glowify-compare", JSON.stringify(selected));
-    } catch {}
-  }, [selected]);
-
-  const api: CompareContextType = useMemo(
-    () => ({
-      selected,
-      isSelected: (id) => selected.includes(id),
-      toggle: (id) =>
-        setSelected((prev) => {
-          if (prev.includes(id)) return prev.filter((x) => x !== id);
-          if (prev.length >= 2) return [prev[1], id]; // keep most recent one + new
-          return [...prev, id];
-        }),
-      remove: (id) => setSelected((prev) => prev.filter((x) => x !== id)),
-      clear: () => setSelected([]),
+  const api: CompareContextType = useMemo(() => ({
+    selected,
+    isSelected: (id) => selected.includes(id),
+    toggle: (id) => setSelected((prev) => {
+      if (prev.includes(id)) return prev.filter((x) => x !== id);
+      if (prev.length >= COMPARE_MAX) { toast.error(`You can compare up to ${COMPARE_MAX} products.`); return prev; }
+      return [...prev, id];
     }),
-    [selected]
-  );
+    remove: (id) => setSelected((prev) => prev.filter((x) => x !== id)),
+    clear: () => setSelected([]),
+  }), [selected]);
 
   return <CompareContext.Provider value={api}>{children}</CompareContext.Provider>;
 }

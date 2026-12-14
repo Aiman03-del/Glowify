@@ -1,153 +1,137 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight, Beaker, HeartHandshake, Leaf, ShieldCheck } from "lucide-react";
+import { products } from "@/lib/products";
 
-export const metadata = {
-  title: "About • Glowify",
-  description: "Learn about Glowify — our mission, ingredients philosophy, and the people behind the glow.",
+export const metadata: Metadata = {
+  title: "About Glowify",
+  description:
+    "Glowify makes gentle, barrier-friendly skincare for humid climates — proven ingredients, honest timelines, cruelty-free formulas and prices that make sense.",
 };
 
-export default function AboutPage() {
-  return (
-    <main className="max-w-7xl mx-auto px-6 py-16">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
-        <div>
-          <h1 className="f-text-h1 font-bold text-gray-800 mb-4">About Glowify</h1>
-          <p className="text-gray-700 mb-4">
-            We started Glowify with a simple idea: effective skincare should be gentle, joyful, and
-            accessible. Our formulas are thoughtfully crafted to nourish and protect your skin barrier —
-            without the fuss.
-          </p>
-          <p className="text-gray-700 mb-4">
-            From everyday cleansers to targeted serums, we obsess over texture, stability, and sourcing.
-            Each product is designed to integrate seamlessly into your routine and deliver real results.
-          </p>
-          <ul className="list-disc pl-5 text-gray-700 space-y-2 mb-6">
-            <li>Dermatologist-informed, sensitive-skin friendly.</li>
-            <li>Responsible sourcing and recyclable packaging where possible.</li>
-            <li>Fragrance-conscious options and transparent ingredient lists.</li>
-          </ul>
+const VALUES = [
+  {
+    icon: Leaf,
+    title: "Gentle first",
+    text: "If a formula irritates sensitive skin, it does not ship. We would rather sell you three calm products than ten aggressive ones.",
+  },
+  {
+    icon: Beaker,
+    title: "Ingredients with evidence",
+    text: "Niacinamide, ceramides, vitamin C, panthenol — ingredients with real research behind them, at levels that actually do something.",
+  },
+  {
+    icon: HeartHandshake,
+    title: "Honest timelines",
+    text: "Skin renews in weeks, not days. We tell you how long results really take, even when a faster promise would sell more.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Cruelty-free & transparent",
+    text: "No animal testing, full ingredient lists on every product, and no hidden charges at checkout.",
+  },
+];
 
-          <div className="flex gap-3">
-            <Link
-              href="/products"
-              className="inline-block bg-pink-600 text-white px-5 py-2 rounded-full hover:bg-pink-700 transition"
-              aria-label="Browse products"
-            >
-              Shop Products
+export default function AboutPage() {
+  const totalReviews = products.reduce((a, p) => a + p.reviewCount, 0);
+  return (
+    <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
+      <div className="grid items-center gap-10 lg:grid-cols-2">
+        <div>
+          <p className="text-sm font-bold uppercase tracking-wider text-pink-800">Our story</p>
+          <h1 className="mt-2 font-display text-4xl font-bold leading-tight text-pink-950 sm:text-5xl">
+            Skincare made for real skin, in a real climate
+          </h1>
+          <p className="mt-5 leading-relaxed text-gray-700">
+            Glowify started with a frustration many of us share: shelves full of imported
+            products designed for dry, cold climates, promising overnight transformations —
+            and leaving sensitive, humid-weather skin stinging, shiny or covered in white cast.
+          </p>
+          <p className="mt-4 leading-relaxed text-gray-700">
+            So we built a small range the other way around. Every Glowify formula starts with
+            the skin barrier, uses ingredients with solid evidence behind them, and is tested
+            for how it behaves in heat, humidity and city dust. Twelve products, each with a
+            clear job, designed to work together in a routine you can finish in five minutes.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/products"
+              className="inline-flex items-center gap-2 rounded-full bg-pink-700 px-6 py-3 font-semibold text-white transition hover:bg-pink-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-700">
+              Shop the collection <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
-            <Link
-              href="/"
-              className="inline-block border border-pink-600 text-pink-600 px-5 py-2 rounded-full hover:bg-pink-600 hover:text-white transition"
-              aria-label="Go to home"
-            >
-              Home
+            <Link href="/quiz"
+              className="rounded-full bg-white px-6 py-3 font-semibold text-pink-900 ring-2 ring-pink-200 transition hover:ring-pink-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-700">
+              Take the Skin Quiz
             </Link>
           </div>
         </div>
-
-        <div className="relative">
-          <div className="rounded-2xl overflow-hidden shadow-lg">
-            <Image
-              src="/assets/hero-model.jpg"
-              alt="Glowify team championing healthy, glowing skin"
-              width={900}
-              height={700}
-              className="w-full h-auto object-cover"
-              priority={false}
-            />
-          </div>
+        <div className="relative aspect-[900/760] overflow-hidden rounded-[2rem] shadow-xl shadow-pink-900/10 ring-1 ring-pink-100">
+          <Image src="/assets/hero-glowify.svg" alt="Illustration of the Glowify skincare collection"
+            fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
         </div>
       </div>
 
-      <section className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white rounded-2xl border p-6 shadow-sm">
-          <h2 className="f-text-h3 font-semibold text-gray-800 mb-2">Our Mission</h2>
-          <p className="text-gray-700">To help you build a routine that you love — simple, effective, and kind to your skin.</p>
-        </div>
-        <div className="bg-white rounded-2xl border p-6 shadow-sm">
-          <h2 className="f-text-h3 font-semibold text-gray-800 mb-2">Ingredients</h2>
-          <p className="text-gray-700">We prioritize proven actives and barrier-supporting bases, and we avoid unnecessary irritants.</p>
-        </div>
-        <div className="bg-white rounded-2xl border p-6 shadow-sm">
-          <h2 className="f-text-h3 font-semibold text-gray-800 mb-2">Community</h2>
-          <p className="text-gray-700">Your feedback shapes our roadmap. Tell us what you want to see next — we’re listening.</p>
-        </div>
-      </section>
+      <dl className="mt-14 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {[
+          { value: "25,000+", label: "customers across Bangladesh" },
+          { value: `${totalReviews.toLocaleString()}+`, label: "verified product reviews" },
+          { value: "12", label: "focused, hardworking products" },
+          { value: "100%", label: "cruelty-free formulas" },
+        ].map((s) => (
+          <div key={s.label} className="rounded-3xl border border-pink-100 bg-white p-6 text-center shadow-sm">
+            <dd className="font-display text-3xl font-bold text-pink-800">{s.value}</dd>
+            <dt className="mt-1 text-sm text-gray-600">{s.label}</dt>
+          </div>
+        ))}
+      </dl>
 
-      {/* Values */}
-      <section className="mt-16">
-        <h2 className="f-text-h2 font-bold text-gray-800 mb-6">Our Values</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white rounded-2xl border p-6 shadow-sm">
-            <h3 className="font-semibold text-gray-800 mb-2">Transparency</h3>
-            <p className="text-gray-700">Clear labels, clear intentions — we share what’s inside and why it’s there.</p>
-          </div>
-          <div className="bg-white rounded-2xl border p-6 shadow-sm">
-            <h3 className="font-semibold text-gray-800 mb-2">Kindness</h3>
-            <p className="text-gray-700">To skin and planet — gentle formulas and mindful packaging choices.</p>
-          </div>
-          <div className="bg-white rounded-2xl border p-6 shadow-sm">
-            <h3 className="font-semibold text-gray-800 mb-2">Results</h3>
-            <p className="text-gray-700">We aim for meaningful, consistent results you can feel and see.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* Team */}
-      <section className="mt-16">
-        <h2 className="f-text-h2 font-bold text-gray-800 mb-6">Meet the Team</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-          {[{ name: "Aiman Khan", role: "Founder & CEO" }, { name: "Rina Nahar", role: "Formulation Lead" }, { name: "Samir Sayeed", role: "Community & Care" }].map((t) => (
-            <div key={t.name} className="bg-white rounded-2xl border p-6 shadow-sm text-center">
-              <div className="mx-auto mb-3 w-20 h-20 rounded-full bg-pink-100 text-pink-700 flex items-center justify-center text-xl font-bold">
-                {t.name.split(" ").map((p) => p[0]).slice(0,2).join("")}
-              </div>
-              <div className="font-semibold text-gray-800">{t.name}</div>
-              <div className="text-sm text-gray-600">{t.role}</div>
+      <section aria-labelledby="values-heading" className="mt-16">
+        <h2 id="values-heading" className="font-display text-3xl font-bold text-pink-950 sm:text-4xl">What we stand for</h2>
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {VALUES.map((v) => (
+            <div key={v.title} className="rounded-3xl border border-pink-100 bg-white p-6 shadow-sm">
+              <span className="grid h-11 w-11 place-items-center rounded-full bg-pink-50 text-pink-700">
+                <v.icon className="h-5 w-5" aria-hidden />
+              </span>
+              <h3 className="mt-4 font-semibold text-pink-950">{v.title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-gray-700">{v.text}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Timeline */}
-      <section className="mt-16">
-        <h2 className="f-text-h2 font-bold text-gray-800 mb-6">Our Journey</h2>
-        <ol className="relative border-l pl-6">
-          {[{ year: "2023", text: "Glowify idea and first lab samples." }, { year: "2024", text: "Beta community and first three products." }, { year: "2025", text: "Full store launch with serums and cleansers." }, { year: "2026", text: "Expanding routines and international shipping." }].map((i) => (
-            <li key={i.year} className="mb-6">
-              <span className="absolute -left-2 mt-1 w-3 h-3 rounded-full bg-pink-600" aria-hidden />
-              <div className="text-sm text-gray-500">{i.year}</div>
-              <div className="text-gray-800">{i.text}</div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* FAQ */}
-      <section className="mt-16">
-        <h2 className="f-text-h2 font-bold text-gray-800 mb-6">FAQ</h2>
-        <div className="space-y-3">
-          {[
-            { q: "Are your products suitable for sensitive skin?", a: "Yes. We formulate for tolerance and recommend patch testing if you’re reactive." },
-            { q: "Do you test on animals?", a: "No. We are committed to cruelty-free development." },
-            { q: "Where are you based?", a: "We’re based in Bangladesh with partners across the region." },
-          ].map((f) => (
-            <details key={f.q} className="rounded-xl border p-4 bg-white">
-              <summary className="cursor-pointer font-medium text-gray-800 list-none">{f.q}</summary>
-              <p className="mt-2 text-gray-700 text-sm">{f.a}</p>
-            </details>
-          ))}
+      <section aria-labelledby="philosophy-heading" className="mt-16 grid gap-8 rounded-[2rem] bg-[#fff5f8] p-7 sm:p-10 lg:grid-cols-2">
+        <div>
+          <h2 id="philosophy-heading" className="font-display text-3xl font-bold text-pink-950">Our ingredient philosophy</h2>
+          <p className="mt-4 leading-relaxed text-gray-700">
+            We keep formulas short and purposeful. A hydrating serum needs humectants and a
+            calming active — not thirty extracts competing for label space. When we use an
+            active like vitamin C or niacinamide, we use it at a level research supports, and
+            we say so on the product page.
+          </p>
+          <p className="mt-4 leading-relaxed text-gray-700">
+            Curious what each ingredient actually does? Our glossary explains them in plain
+            language, with links to the products that contain them.
+          </p>
+          <Link href="/ingredients"
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-pink-700 px-6 py-3 font-semibold text-white transition hover:bg-pink-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-700">
+            Read the ingredient glossary <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
         </div>
-      </section>
-
-      {/* CTA */}
-      <section className="mt-16">
-        <div className="rounded-2xl border shadow-sm bg-pink-50 p-6 md:p-10 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div>
-            <h3 className="f-text-h3 font-semibold text-pink-700">Ready to build your routine?</h3>
-            <p className="text-gray-700">Explore our best-sellers and find your new essentials.</p>
-          </div>
-          <Link href="/products" className="bg-pink-600 text-white px-5 py-2 rounded-full hover:bg-pink-700">Shop Now</Link>
+        <div>
+          <h3 className="font-display text-2xl font-bold text-pink-950">Quality, checked twice</h3>
+          <ul className="mt-4 space-y-3 leading-relaxed text-gray-700">
+            {[
+              "Every batch is checked for texture, scent and stability before it is packed.",
+              "Products are sealed, batch-coded and stored away from heat and direct sun.",
+              "If anything arrives damaged or not as described, we replace it — no argument, no return shipping at your cost.",
+              "Our support team answers product questions personally, Saturday to Thursday.",
+            ].map((item) => (
+              <li key={item} className="flex gap-2.5">
+                <span aria-hidden className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-pink-600" /> {item}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </main>

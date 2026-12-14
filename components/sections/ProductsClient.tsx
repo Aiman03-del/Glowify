@@ -1,205 +1,305 @@
 "use client";
 
-import Link from "next/link";
-import Image from "next/image";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Eye, Search, SlidersHorizontal, X } from "lucide-react";
 import { products, type Product } from "@/lib/products";
-import { Suspense, useEffect, useMemo, useState } from "react";
-import ProductFilterSidebar, { type Filters } from "@/components/sections/ProductFilterSidebar";
-import { useSearchParams, useRouter } from "next/navigation";
-import ProductReviewModal from "@/components/sections/ProductReviewModal";
-import { reviewsByProduct } from "@/lib/reviews";
-import { useCompare } from "@/context/CompareContext";
-import { Eye } from "lucide-react";
+import ProductCard from "@/components/product/ProductCard";
+import QuickView from "@/components/product/QuickView";
+import ProductFilterSidebar, {
+  emptyFilters, priceRanges, type ProductFilters, type SortKey,
+} from "@/components/sections/ProductFilterSidebar";
+
+const sortOptions: { value: SortKey; label: string }[] = [
+  { value: "featured", label: "Featured" },
+  { value: "price-asc", label: "Price: low to high" },
+  { value: "price-desc", label: "Price: high to low" },
+  { value: "rating", label: "Top rated" },
+  { value: "newest", label: "Newest" },
+];
+
+function fromParams(sp: URLSearchParams): ProductFilters {
+  const sort = sp.get("sort") as SortKey | null;
+  return {
+    q: sp.get("q") ?? "",
+    cat: sp.get("cat") ?? "",
+    skin: sp.get("skin") ?? "",
+    concern: sp.get("concern") ?? "",
+    tag: sp.get("tag") ?? "",
+    price: sp.get("price") ?? "",
+    sort: sort && sortOptions.some((o) => o.value === sort) ? sort : "featured",
+  };
+}
+
+function toQuery(f: ProductFilters): string {
+  const sp = new URLSearchParams();
+  if (f.q.trim()) sp.set("q", f.q.trim());
+  if (f.cat) sp.set("cat", f.cat);
+  if (f.skin) sp.set("skin", f.skin);
+  if (f.concern) sp.set("concern", f.concern);
+  if (f.tag) sp.set("tag", f.tag);
+  if (f.price) sp.set("price", f.price);
+  if (f.sort !== "featured") sp.set("sort", f.sort);
+  return sp.toString();
+}
 
 export default function ProductsClient() {
-  const searchParams = useSearchParams();
   const router = useRouter();
-  const [selected, setSelected] = useState<Product | null>(null);
+  const searchParams = useSearchParams();
+  const [filters, setFilters] = useState<ProductFilters>(() =>
+    fromParams(new URLSearchParams(searchParams.toString())),
+  );
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [quickView, setQuickView] = useState<Product | null>(null);
+  const firstSync = useRef(true);
+  const lastUrlQuery = useRef(searchParams.toString());
 
-  const allCategories = useMemo(() => Array.from(new Set(products.map(p => p.category).filter(Boolean))) as string[], []);
-  const allSkinTypes = useMemo(() => Array.from(new Set(products.flatMap(p => p.skinTypes ?? []))), []);
-  const allTags = useMemo(() => Array.from(new Set(products.flatMap(p => p.tags ?? []))), []);
-  const allIngredients = useMemo(() => Array.from(new Set(products.flatMap(p => p.ingredients ?? []))), []);
+  const patch = (p: Partial<ProductFilters>) => setFilters((f) => ({ ...f, ...p }));
+  const clearAll = () => setFilters(emptyFilters);
 
-  const priceBounds = useMemo(() => {
-    const prices = products.map(p => p.price);
-    return { min: Math.min(...prices), max: Math.max(...prices) };
-  }, []);
-
-  const [search, setSearch] = useState<string>(() => searchParams.get("q") || "");
-  const [filters, setFilters] = useState<Filters>(() => {
-    const cats = new Set((searchParams.get("cat") || "").split(",").filter(Boolean));
-    const skins = new Set((searchParams.get("skin") || "").split(",").filter(Boolean));
-    const tags = new Set((searchParams.get("tag") || "").split(",").filter(Boolean));
-    const ings = new Set((searchParams.get("ing") || "").split(",").filter(Boolean));
-    const [minS, maxS] = (searchParams.get("price") || "").split("-");
-    const min = Number(minS) || priceBounds.min;
-    const max = Number(maxS) || priceBounds.max;
-    return { categories: cats, skinTypes: skins, tags, ingredients: ings, price: { min, max } } as Filters;
-  });
-
-  // push query updates when filters/search change (debounced for search)
+  // Keep the URL in sync (shareable / back-button friendly) without a reload.
   useEffect(() => {
+    const query = toQuery(filters);
+    if (query === searchParams.toString()) return;
     const t = setTimeout(() => {
-      const params = new URLSearchParams();
-      if (search) params.set("q", search);
-      if (filters.categories.size) params.set("cat", Array.from(filters.categories).join(","));
-      if (filters.skinTypes.size) params.set("skin", Array.from(filters.skinTypes).join(","));
-      if (filters.price.min !== priceBounds.min || filters.price.max !== priceBounds.max) {
-        params.set("price", `${filters.price.min}-${filters.price.max}`);
-      }
-      if (filters.tags.size) params.set("tag", Array.from(filters.tags).join(","));
-      if (filters.ingredients.size) params.set("ing", Array.from(filters.ingredients).join(","));
-      router.push(`/products${params.toString() ? `?${params.toString()}` : ""}`);
-    }, 250);
+      lastUrlQuery.current = query;
+      router.replace(query ? `/products?${query}` : "/products", { scroll: false });
+    }, firstSync.current ? 0 : 300);
+    firstSync.current = false;
     return () => clearTimeout(t);
-  }, [search, filters, router, priceBounds.min, priceBounds.max]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters]);
 
-  const filtered: Product[] = useMemo(() => {
-    return products.filter((p) => {
-      // text search
-      const q = search.trim().toLowerCase();
+  // Pick up external navigation (e.g. "shop by concern" links) that did not
+  // come from our own URL sync above.
+  useEffect(() => {
+    const incoming = searchParams.toString();
+    if (incoming !== lastUrlQuery.current) {
+      lastUrlQuery.current = incoming;
+      setFilters(fromParams(new URLSearchParams(incoming)));
+    }
+  }, [searchParams]);
+
+  // Close the mobile drawer with Escape and lock scroll while it is open.
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawerOpen(false); };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [drawerOpen]);
+
+  const results = useMemo(() => {
+    const q = filters.q.trim().toLowerCase();
+    const range = priceRanges.find((r) => r.value === filters.price);
+    const list = products.filter((p) => {
       if (q) {
-        const hay = `${p.name} ${p.description ?? ""}`.toLowerCase();
-        if (!hay.includes(q)) return false;
+        const hay = [
+          p.name, p.description, p.category,
+          ...p.ingredients, ...p.concerns, ...p.skinTypes, ...p.tags,
+        ].join(" ").toLowerCase();
+        if (!q.split(/\s+/).every((word) => hay.includes(word))) return false;
       }
-
-      // category
-      if (filters.categories.size && !filters.categories.has(String(p.category))) return false;
-
-      // skin types (match any)
-      if (filters.skinTypes.size) {
-        const skins = new Set(p.skinTypes ?? []);
-        const hasAny = Array.from(filters.skinTypes).some((s) => skins.has(s));
-        if (!hasAny) return false;
-      }
-
-      // tags (match any within group)
-      if (filters.tags.size) {
-        const tags = new Set(p.tags ?? []);
-        const hasAny = Array.from(filters.tags).some((t) => tags.has(t));
-        if (!hasAny) return false;
-      }
-
-      // ingredients (match any within group)
-      if (filters.ingredients.size) {
-        const ings = new Set(p.ingredients ?? []);
-        const hasAny = Array.from(filters.ingredients).some((i) => ings.has(i));
-        if (!hasAny) return false;
-      }
-
-      // price
-      if (p.price < filters.price.min || p.price > filters.price.max) return false;
-
+      if (filters.cat && p.category !== filters.cat) return false;
+      if (filters.skin && !p.skinTypes.includes(filters.skin)) return false;
+      if (filters.concern && !p.concerns.includes(filters.concern)) return false;
+      if (filters.tag && !p.tags.includes(filters.tag)) return false;
+      if (range && !range.test(p.price)) return false;
       return true;
     });
-  }, [search, filters]);
+    switch (filters.sort) {
+      case "price-asc": return list.sort((a, b) => a.price - b.price);
+      case "price-desc": return list.sort((a, b) => b.price - a.price);
+      case "rating": return list.sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount);
+      case "newest": return list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      default:
+        return list.sort(
+          (a, b) =>
+            Number(Boolean(b.badge)) - Number(Boolean(a.badge)) ||
+            b.rating * Math.log10(b.reviewCount + 1) - a.rating * Math.log10(a.reviewCount + 1),
+        );
+    }
+  }, [filters]);
 
-  const clearFilters = () => {
-  setFilters({ categories: new Set(), skinTypes: new Set(), tags: new Set(), ingredients: new Set(), price: { ...priceBounds } } as Filters);
-    setSearch("");
-  };
-
-  const { selected: compareSelected, toggle: toggleCompare, isSelected: isCompareSelected } = useCompare();
+  const chips: { key: keyof ProductFilters; label: string }[] = [
+    ...(filters.q.trim() ? [{ key: "q" as const, label: `“${filters.q.trim()}”` }] : []),
+    ...(filters.cat ? [{ key: "cat" as const, label: filters.cat }] : []),
+    ...(filters.skin ? [{ key: "skin" as const, label: `${filters.skin} skin` }] : []),
+    ...(filters.concern ? [{ key: "concern" as const, label: filters.concern }] : []),
+    ...(filters.tag ? [{ key: "tag" as const, label: filters.tag }] : []),
+    ...(filters.price
+      ? [{ key: "price" as const, label: priceRanges.find((r) => r.value === filters.price)?.label ?? filters.price }]
+      : []),
+  ];
+  const activeCount = chips.length;
 
   return (
-    <>
-      {/* Reviews Modal */}
-      <ProductReviewModal
-        open={selected != null}
-        onClose={() => setSelected(null)}
-        productName={selected?.name ?? ""}
-        reviews={selected ? reviewsByProduct[selected.id] ?? [] : []}
-      />
-      {/* Search */}
-      <div className="mb-6 flex items-center justify-center">
-        <input
-          type="search"
-          placeholder="Search products..."
-          aria-label="Search products"
-          className="w-full md:w-1/2 border rounded-full px-4 py-2 shadow-sm"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-[16rem_1fr] gap-8">
-        <ProductFilterSidebar
-          allCategories={allCategories}
-          allSkinTypes={allSkinTypes}
-          allTags={allTags}
-          allIngredients={allIngredients}
-          priceBounds={priceBounds}
-          filters={filters}
-          onChange={setFilters}
-          onClear={clearFilters}
-        />
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {filtered.map((p) => (
-            <article
-              key={p.id}
-              className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition flex flex-col h-full"
-            >
-              {p.images && p.images[0] && (
-                <Image
-                  src={p.images[0]}
-                  alt={p.name}
-                  width={800}
-                  height={400}
-                  loading="lazy"
-                  className="w-full h-64 object-cover"
-                />
-              )}
-
-              <div className="p-6 flex flex-col flex-1">
-                <div className="flex items-center justify-between mb-2 min-h-7">
-                  <h2 className="text-lg font-semibold">{p.name}</h2>
-                  <Link
-                    href={`/products/${p.id}`}
-                    aria-label={`View details: ${p.name}`}
-                    title="View details"
-                    className="p-1 rounded-full text-pink-600 hover:text-pink-700 hover:bg-pink-50"
-                  >
-                    <Eye className="w-5 h-5" />
-                  </Link>
-                </div>
-                <p className="text-pink-600 font-bold mb-2">${p.price}</p>
-                <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500 mb-2 min-h-6">
-                  {p.category && <span className="px-2 py-0.5 rounded-full bg-gray-100">{p.category}</span>}
-                  {p.skinTypes?.map((s) => (
-                    <span key={s} className="px-2 py-0.5 rounded-full bg-gray-100">{s}</span>
-                  ))}
-                  {p.tags?.map((t) => (
-                    <span key={t} className="px-2 py-0.5 rounded-full bg-pink-50 text-pink-700 border border-pink-100">{t}</span>
-                  ))}
-                </div>
-                <p className="text-sm text-gray-600 mb-4 min-h-14">{p.description}</p>
-
-                <div className="mt-auto flex items-center justify-end gap-4">
-                  <button
-                    className="text-sm text-pink-600 hover:text-pink-700 underline"
-                    aria-label={`See reviews for ${p.name}`}
-                    onClick={() => setSelected(p)}
-                  >
-                    See Reviews
-                  </button>
-                  <button
-                    className={`text-sm underline ${isCompareSelected(p.id) ? "text-green-600 hover:text-green-700" : "text-pink-600 hover:text-pink-700"}`}
-                    aria-label={`${isCompareSelected(p.id) ? "Remove from" : "Add to"} compare: ${p.name}`}
-                    onClick={() => toggleCompare(p.id)}
-                  >
-                    {isCompareSelected(p.id) ? "Added" : "Compare"}
-                  </button>
-                </div>
-              </div>
-            </article>
-          ))}
-          {filtered.length === 0 && (
-            <p className="col-span-full text-center text-gray-500">No products match your filters.</p>
-          )}
+    <div className="lg:grid lg:grid-cols-[240px_1fr] lg:gap-10">
+      {/* Desktop sidebar */}
+      <aside className="hidden lg:block" aria-label="Product filters">
+        <div className="sticky top-28 rounded-3xl border border-pink-100 bg-white p-5">
+          <div className="mb-2 flex items-center justify-between">
+            <h2 className="font-semibold text-gray-900">Filters</h2>
+            {activeCount > 0 && (
+              <button onClick={clearAll} className="min-h-10 text-sm font-medium text-pink-800 underline underline-offset-2 hover:text-pink-900 focus-visible:outline-2 focus-visible:outline-pink-700">
+                Clear all
+              </button>
+            )}
+          </div>
+          <ProductFilterSidebar filters={filters} onChange={patch} />
         </div>
+      </aside>
+
+      <div>
+        {/* Search + sort row */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" aria-hidden />
+            <input
+              type="search"
+              value={filters.q}
+              onChange={(e) => patch({ q: e.target.value })}
+              placeholder="Search serums, ingredients, concerns…"
+              aria-label="Search products by name, ingredient or concern"
+              className="min-h-12 w-full rounded-full border border-pink-200 bg-white pl-12 pr-11 text-sm shadow-sm focus-visible:outline-2 focus-visible:outline-pink-700"
+            />
+            {filters.q && (
+              <button
+                aria-label="Clear search"
+                onClick={() => patch({ q: "" })}
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-gray-500 hover:bg-pink-50 hover:text-pink-800 focus-visible:outline-2 focus-visible:outline-pink-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setDrawerOpen(true)}
+              aria-haspopup="dialog"
+              className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-pink-200 bg-white px-5 text-sm font-semibold text-pink-900 shadow-sm transition hover:bg-pink-50 focus-visible:outline-2 focus-visible:outline-pink-700 sm:flex-none lg:hidden"
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+              Filters{activeCount > 0 ? ` (${activeCount})` : ""}
+            </button>
+            <label className="flex items-center gap-2 text-sm text-gray-700">
+              <span className="sr-only sm:not-sr-only">Sort</span>
+              <select
+                value={filters.sort}
+                onChange={(e) => patch({ sort: e.target.value as SortKey })}
+                aria-label="Sort products"
+                className="min-h-12 rounded-full border border-pink-200 bg-white px-4 text-sm font-medium text-gray-800 shadow-sm focus-visible:outline-2 focus-visible:outline-pink-700"
+              >
+                {sortOptions.map((o) => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <p className="mt-4 text-sm text-gray-600" role="status">
+          {results.length} of {products.length} product{products.length === 1 ? "" : "s"}
+          {filters.concern && <> for <span className="font-medium text-pink-900">{filters.concern.toLowerCase()}</span></>}
+        </p>
+
+        {chips.length > 0 && (
+          <ul className="mt-3 flex flex-wrap items-center gap-2" aria-label="Active filters">
+            {chips.map((chip) => (
+              <li key={chip.key}>
+                <button
+                  onClick={() => patch({ [chip.key]: "" } as Partial<ProductFilters>)}
+                  aria-label={`Remove filter ${chip.label}`}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-pink-700 py-1.5 pl-4 pr-3 text-sm font-medium text-white transition hover:bg-pink-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-700"
+                >
+                  {chip.label}
+                  <X className="h-4 w-4" aria-hidden />
+                </button>
+              </li>
+            ))}
+            <li>
+              <button onClick={clearAll} className="min-h-10 px-2 text-sm font-medium text-pink-800 underline underline-offset-2 hover:text-pink-900 focus-visible:outline-2 focus-visible:outline-pink-700">
+                Clear all
+              </button>
+            </li>
+          </ul>
+        )}
+
+        {results.length === 0 ? (
+          <div className="mt-10 rounded-3xl border border-dashed border-pink-200 bg-white px-6 py-16 text-center">
+            <p className="text-lg font-semibold text-gray-900">Nothing matches those filters</p>
+            <p className="mx-auto mt-2 max-w-sm text-sm text-gray-600">
+              Try a different search word, or clear a filter or two — your skin will thank you either way.
+            </p>
+            <button
+              onClick={clearAll}
+              className="mt-6 inline-flex min-h-12 items-center rounded-full bg-pink-700 px-7 font-semibold text-white transition hover:bg-pink-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-700"
+            >
+              Clear search &amp; filters
+            </button>
+          </div>
+        ) : (
+          <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 xl:grid-cols-3">
+            {results.map((p) => (
+              <div key={p.id} className="flex flex-col">
+                <div className="flex-1">
+                  <ProductCard product={p} />
+                </div>
+                <button
+                  onClick={() => setQuickView(p)}
+                  aria-label={`Quick view ${p.name}`}
+                  className="mt-2 inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full text-sm font-medium text-pink-800 transition hover:bg-pink-50 focus-visible:outline-2 focus-visible:outline-pink-700"
+                >
+                  <Eye className="h-4 w-4" aria-hidden /> Quick view
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
-    </>
+
+      {/* Mobile filter drawer */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true" aria-label="Product filters">
+          <button aria-label="Close filters" onClick={() => setDrawerOpen(false)} className="absolute inset-0 bg-black/50" />
+          <div className="absolute inset-y-0 left-0 flex w-[85vw] max-w-sm flex-col bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-pink-100 px-5 py-4">
+              <h2 className="font-semibold text-gray-900">
+                Filters{activeCount > 0 ? ` (${activeCount} active)` : ""}
+              </h2>
+              <button
+                onClick={() => setDrawerOpen(false)}
+                aria-label="Close filters"
+                className="rounded-full p-2 text-gray-600 transition hover:bg-pink-50 hover:text-pink-800 focus-visible:outline-2 focus-visible:outline-pink-700"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto px-5 py-4">
+              <ProductFilterSidebar filters={filters} onChange={patch} />
+            </div>
+            <div className="flex gap-3 border-t border-pink-100 p-4">
+              <button
+                onClick={clearAll}
+                className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full border border-pink-200 font-semibold text-pink-900 transition hover:bg-pink-50 focus-visible:outline-2 focus-visible:outline-pink-700"
+              >
+                Clear all
+              </button>
+              <button
+                onClick={() => setDrawerOpen(false)}
+                className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-pink-700 font-semibold text-white transition hover:bg-pink-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-700"
+              >
+                Show {results.length} result{results.length === 1 ? "" : "s"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <QuickView key={quickView?.id ?? "closed"} product={quickView} onClose={() => setQuickView(null)} />
+    </div>
   );
 }

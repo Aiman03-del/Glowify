@@ -1,37 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Glowify
 
-## Getting Started
+A skincare storefront built with Next.js, React and Tailwind CSS. Customers can
+browse a 12-product catalog, filter by category, skin type and concern, compare
+products, take a skin quiz, save favorites, and check out as a guest with Cash
+on Delivery, bKash, Nagad, or card payment in Stripe test mode.
 
-First, run the development server:
+Live site: https://glowify-phi.vercel.app
+
+## Features
+
+- Product catalog with search, filters, sorting, sale pricing and stock status
+- Product pages with variant pricing, gallery, reviews and related products
+- Cart drawer with quantity controls, promo codes (`GLOW10`, `WELCOME15`) and a
+  free-shipping progress bar (free over $50)
+- Guest checkout with delivery options and order confirmation with order number
+- Order tracking, wishlist, compare (up to 4 products) and recently viewed
+- Skin quiz with a recommended routine
+- Google sign-in (Firebase Auth), account page with orders and saved addresses
+- Admin dashboard for orders, stock, prices and coupons
+- Blog, ingredient glossary, FAQ and policy pages
+- SEO metadata, Open Graph cards, product structured data, sitemap and robots
+
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Copy these into `.env.local` (and into Vercel project settings for production):
 
-## Learn More
+```bash
+# Firebase (Google sign-in) — from Firebase console > Project settings > Your apps
+NEXT_PUBLIC_FIREBASE_API_KEY=
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
+NEXT_PUBLIC_FIREBASE_APP_ID=
 
-To learn more about Next.js, take a look at the following resources:
+# Stripe — card payments currently run in an in-app test-mode demo.
+# To accept real payments, create a Stripe account, then set:
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
+STRIPE_SECRET_KEY=
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# Optional analytics
+NEXT_PUBLIC_GA_ID=
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+For Google sign-in to work, enable the Google provider in
+Firebase console > Authentication > Sign-in method, and add your domain under
+Authentication > Settings > Authorized domains.
 
-## Deploy on Vercel
+### Stripe test mode
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Checkout includes a card option that runs in test mode — no real charge is made.
+Use test card `4242 4242 4242 4242` with any future expiry and any CVC to see a
+successful payment, or `4000 0000 0000 0002` to see a declined card. The demo
+flow lives in `lib/stripeDemo.ts` and is shaped like Stripe PaymentIntents, so
+real keys can be wired in later without changing the checkout UI.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-# Glowify
+## Store settings
+
+Shop details that an owner would change — WhatsApp number, bKash/Nagad merchant
+numbers, delivery charges, promo codes and social links — live in one file:
+`lib/site.ts`.
+
+## Tech
+
+- Next.js 16 (App Router), React 19, TypeScript
+- Tailwind CSS 4, Framer Motion, Lucide icons, Sonner toasts
+- Firebase Authentication (Google sign-in)
+- Deployed on Vercel from GitHub
+
+## Scripts
+
+```bash
+npm run dev     # local development
+npm run build   # production build
+npm run start   # run the production build
+npm run lint    # ESLint
+```
