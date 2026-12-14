@@ -21,6 +21,17 @@ export type ShopSettings = {
   overrides?: Record<string, ProductOverride>;
 };
 
+// Firestore writes can hang for minutes when the database is not enabled
+// or rules deny access; never let checkout wait on it.
+function withTimeout<T>(promise: Promise<T>, ms = 6000): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) =>
+      setTimeout(() => reject(new Error("database timeout")), ms),
+    ),
+  ]);
+}
+
 function clean<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
@@ -28,10 +39,10 @@ function clean<T>(value: T): T {
 export async function saveOrderToDb(order: Order): Promise<boolean> {
   if (!db) return false;
   try {
-    await setDoc(doc(db, "orders", order.id), {
+    await withTimeout(setDoc(doc(db, "orders", order.id), {
       ...clean(order),
       createdAtServer: serverTimestamp(),
-    });
+    }));
     return true;
   } catch {
     return false;
@@ -41,7 +52,7 @@ export async function saveOrderToDb(order: Order): Promise<boolean> {
 export async function fetchOrderFromDb(id: string): Promise<Order | null> {
   if (!db || !id.trim()) return null;
   try {
-    const snap = await getDoc(doc(db, "orders", id.trim().toUpperCase()));
+    const snap = await withTimeout(getDoc(doc(db, "orders", id.trim().toUpperCase())));
     return snap.exists() ? (snap.data() as Order) : null;
   } catch {
     return null;
@@ -51,9 +62,9 @@ export async function fetchOrderFromDb(id: string): Promise<Order | null> {
 export async function fetchOrdersFromDb(): Promise<Order[] | null> {
   if (!db) return null;
   try {
-    const snap = await getDocs(
+    const snap = await withTimeout(getDocs(
       query(collection(db, "orders"), orderBy("createdAt", "desc"), limit(200)),
-    );
+    ));
     return snap.docs.map((d) => d.data() as Order);
   } catch {
     return null;
@@ -63,7 +74,7 @@ export async function fetchOrdersFromDb(): Promise<Order[] | null> {
 export async function updateOrderStatusInDb(id: string, status: string): Promise<boolean> {
   if (!db) return false;
   try {
-    await updateDoc(doc(db, "orders", id), { status });
+    await withTimeout(updateDoc(doc(db, "orders", id), { status }));
     return true;
   } catch {
     return false;
@@ -73,9 +84,9 @@ export async function updateOrderStatusInDb(id: string, status: string): Promise
 export async function fetchReviewsFromDb(productId: number): Promise<Review[] | null> {
   if (!db) return null;
   try {
-    const snap = await getDocs(
+    const snap = await withTimeout(getDocs(
       query(collection(db, "reviews"), where("productId", "==", productId), limit(100)),
-    );
+    ));
     const rows = snap.docs.map((d) => d.data() as Review & { productId: number });
     return rows.sort((a, b) => (a.date < b.date ? 1 : -1));
   } catch {
@@ -86,11 +97,11 @@ export async function fetchReviewsFromDb(productId: number): Promise<Review[] | 
 export async function saveReviewToDb(productId: number, review: Review): Promise<boolean> {
   if (!db) return false;
   try {
-    await addDoc(collection(db, "reviews"), {
+    await withTimeout(addDoc(collection(db, "reviews"), {
       ...clean(review),
       productId,
       createdAtServer: serverTimestamp(),
-    });
+    }));
     return true;
   } catch {
     return false;
@@ -102,11 +113,11 @@ export async function saveContactMessageToDb(message: {
 }): Promise<boolean> {
   if (!db) return false;
   try {
-    await addDoc(collection(db, "contactMessages"), {
+    await withTimeout(addDoc(collection(db, "contactMessages"), {
       ...clean(message),
       createdAt: new Date().toISOString(),
       createdAtServer: serverTimestamp(),
-    });
+    }));
     return true;
   } catch {
     return false;
@@ -116,11 +127,11 @@ export async function saveContactMessageToDb(message: {
 export async function saveNewsletterSignupToDb(email: string): Promise<boolean> {
   if (!db) return false;
   try {
-    await addDoc(collection(db, "newsletterSignups"), {
+    await withTimeout(addDoc(collection(db, "newsletterSignups"), {
       email: email.trim().toLowerCase(),
       createdAt: new Date().toISOString(),
       createdAtServer: serverTimestamp(),
-    });
+    }));
     return true;
   } catch {
     return false;
@@ -130,7 +141,7 @@ export async function saveNewsletterSignupToDb(email: string): Promise<boolean> 
 export async function fetchShopSettings(): Promise<ShopSettings | null> {
   if (!db) return null;
   try {
-    const snap = await getDoc(doc(db, "settings", "shop"));
+    const snap = await withTimeout(getDoc(doc(db, "settings", "shop")));
     return snap.exists() ? (snap.data() as ShopSettings) : null;
   } catch {
     return null;
@@ -140,7 +151,7 @@ export async function fetchShopSettings(): Promise<ShopSettings | null> {
 export async function saveShopSettings(settings: ShopSettings): Promise<boolean> {
   if (!db) return false;
   try {
-    await setDoc(doc(db, "settings", "shop"), clean(settings), { merge: true });
+    await withTimeout(setDoc(doc(db, "settings", "shop"), clean(settings), { merge: true }));
     return true;
   } catch {
     return false;
@@ -150,7 +161,7 @@ export async function saveShopSettings(settings: ShopSettings): Promise<boolean>
 export async function fetchProductsFromDb(): Promise<Product[] | null> {
   if (!db) return null;
   try {
-    const snap = await getDocs(query(collection(db, "products"), limit(100)));
+    const snap = await withTimeout(getDocs(query(collection(db, "products"), limit(100))));
     if (snap.empty) return null;
     return snap.docs
       .map((d) => d.data() as Product)
@@ -168,7 +179,7 @@ export async function seedProductsToDb(catalog: Product[]): Promise<boolean> {
     for (const product of catalog) {
       batch.set(doc(db, "products", String(product.id)), clean(product));
     }
-    await batch.commit();
+    await withTimeout(batch.commit());
     return true;
   } catch {
     return false;
