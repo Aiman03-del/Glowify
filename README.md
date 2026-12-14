@@ -102,3 +102,5 @@ npm run build   # production build
 npm run start   # run the production build
 npm run lint    # ESLint
 ```
+
+Firebase project: `glowify-1e00b` (Firestore + Google sign-in). Web config is supplied through the `NEXT_PUBLIC_FIREBASE_*` environment variables.
