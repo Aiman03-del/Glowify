@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { FormEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
-  ChevronDown, Heart, Leaf, Menu, Package, Scale, Search,
+  ChevronDown, Heart, Menu, Package, Scale, Search,
   Settings, ShoppingBag, User as UserIcon, X,
 } from "lucide-react";
 import { onAuthStateChanged, signOut, type User } from "firebase/auth";
@@ -38,14 +38,13 @@ function isActive(pathname: string, href: string) {
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-2">
-      <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-pink-700 text-white">
-        <span className="font-display text-lg font-bold leading-none">G</span>
-        <Leaf className="absolute -right-1 -top-1 h-3.5 w-3.5 rotate-45 text-pink-500" aria-hidden />
-      </span>
-      <span className={`font-display text-2xl font-bold tracking-tight ${light ? "text-white" : "text-pink-900"}`}>
-        Glowify
-      </span>
+    <span
+      className="inline-flex items-baseline font-sans text-[28px] font-extrabold lowercase leading-none tracking-[-1.5px]"
+      aria-label="Glowify"
+    >
+      <span className={light ? "text-white" : "text-gray-900"}>glow</span>
+      <span className={light ? "text-pink-300" : "text-pink-600"}>ify</span>
+      <span className="text-lime-600">.</span>
     </span>
   );
 }
