@@ -104,3 +104,10 @@ npm run lint    # ESLint
 ```
 
 Firebase project: `glowify-1e00b` (Firestore + Google sign-in). Web config is supplied through the `NEXT_PUBLIC_FIREBASE_*` environment variables.
+
+## Production deployment
+
+Production deploys automatically from the `main` branch on Vercel. After
+changing any `NEXT_PUBLIC_FIREBASE_*` environment variable in Vercel, push a
+new commit (or redeploy) so the new values are baked into the client bundle —
+existing deployments keep serving the old config.
