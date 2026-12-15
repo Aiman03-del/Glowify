@@ -45,10 +45,14 @@ export default function ProductCard({ product: baseProduct }: { product: Product
         <h3 className="mt-1 font-semibold leading-snug text-gray-900">
           <Link href={`/products/${product.id}`} className="hover:text-pink-800">{product.name}</Link>
         </h3>
-        <div className="mt-1.5 flex items-center gap-1.5 text-xs text-gray-600">
-          <Stars rating={product.rating} />
-          <span>{product.rating} ({product.reviewCount})</span>
-        </div>
+        {product.reviewCount > 0 ? (
+          <div className="mt-1.5 flex items-center gap-1.5 text-xs text-gray-600">
+            <Stars rating={product.rating} />
+            <span>{product.rating} ({product.reviewCount})</span>
+          </div>
+        ) : (
+          <p className="mt-1.5 text-xs text-gray-500">No reviews yet</p>
+        )}
         <p className="mt-2 line-clamp-2 text-sm text-gray-600">{product.description}</p>
         <div className="mt-auto pt-3">
           <p className="flex items-baseline gap-2">

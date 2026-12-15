@@ -70,12 +70,21 @@ export default function ReviewsSection({ product }: { product: Product }) {
 
       <div className="mt-6 grid gap-8 rounded-3xl border border-pink-100 bg-white p-6 sm:p-8 lg:grid-cols-[260px_1fr]">
         <div>
-          <p className="text-4xl font-bold text-gray-900">{shownAvg.toFixed(1)}</p>
-          <div className="mt-2"><Stars rating={shownAvg} size={18} /></div>
-          <p className="mt-2 text-sm text-gray-600">
-            Based on {product.reviewCount} ratings
-            {reviews.length > 0 && <> · showing {reviews.length} written review{reviews.length === 1 ? "" : "s"}</>}
-          </p>
+          {product.reviewCount > 0 ? (
+            <>
+              <p className="text-4xl font-bold text-gray-900">{shownAvg.toFixed(1)}</p>
+              <div className="mt-2"><Stars rating={shownAvg} size={18} /></div>
+              <p className="mt-2 text-sm text-gray-600">
+                Based on {product.reviewCount} ratings
+                {reviews.length > 0 && <> · showing {reviews.length} written review{reviews.length === 1 ? "" : "s"}</>}
+              </p>
+            </>
+          ) : (
+            <p className="text-sm text-gray-600">
+              No reviews yet for this product.
+              {reviews.length > 0 && <> Showing {reviews.length} written review{reviews.length === 1 ? "" : "s"}.</>}
+            </p>
+          )}
           <div className="mt-5 space-y-2" aria-label="Rating breakdown">
             {breakdown.map((count, i) => {
               const stars = 5 - i;

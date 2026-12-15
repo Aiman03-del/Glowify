@@ -75,7 +75,9 @@ export default async function AboutPage() {
       <dl className="mt-14 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {[
           { value: "25,000+", label: "customers across Bangladesh" },
-          { value: `${totalReviews.toLocaleString()}+`, label: "verified product reviews" },
+          ...(totalReviews > 0
+            ? [{ value: totalReviews.toLocaleString(), label: "verified product reviews" }]
+            : [{ value: "COD", label: "cash on delivery available" }]),
           { value: String(products.length), label: "focused, hardworking products" },
           { value: "100%", label: "cruelty-free formulas" },
         ].map((s) => (

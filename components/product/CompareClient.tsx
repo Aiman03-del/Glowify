@@ -90,10 +90,14 @@ export default function CompareClient() {
     {
       label: "Rating",
       render: (p) => (
-        <span className="flex items-center gap-2">
-          <Stars rating={p.rating} />
-          <span>{p.rating} ({p.reviewCount})</span>
-        </span>
+        p.reviewCount > 0 ? (
+          <span className="flex items-center gap-2">
+            <Stars rating={p.rating} />
+            <span>{p.rating} ({p.reviewCount})</span>
+          </span>
+        ) : (
+          <span className="text-gray-500">No reviews yet</span>
+        )
       ),
     },
     { label: "Category", render: (p) => p.category },

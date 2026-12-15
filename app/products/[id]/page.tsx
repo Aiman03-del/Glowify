@@ -58,11 +58,15 @@ export default async function ProductPage({
     category: product.category,
     image: product.images.map((src) => `${site.url}${src}`),
     brand: { "@type": "Brand", name: site.name },
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: product.rating,
-      reviewCount: product.reviewCount,
-    },
+    ...(product.reviewCount > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: product.rating,
+            reviewCount: product.reviewCount,
+          },
+        }
+      : {}),
     offers: {
       "@type": "Offer",
       url: `${site.url}/products/${product.id}`,

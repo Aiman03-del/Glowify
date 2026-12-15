@@ -125,7 +125,7 @@ export default function ProductsClient() {
             b.rating * Math.log10(b.reviewCount + 1) - a.rating * Math.log10(a.reviewCount + 1),
         );
     }
-  }, [filters]);
+  }, [filters, products]);
 
   const chips: { key: keyof ProductFilters; label: string }[] = [
     ...(filters.q.trim() ? [{ key: "q" as const, label: `“${filters.q.trim()}”` }] : []),

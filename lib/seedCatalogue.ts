@@ -53,8 +53,8 @@ export const seedProducts: Product[] = [
       ]
     },
     "stock": 48,
-    "rating": 4.8,
-    "reviewCount": 132,
+    "rating": 0,
+    "reviewCount": 0,
     "createdAt": "2025-01-12",
     "compareAtPrice": 38,
     "variantPrices": {
@@ -112,8 +112,8 @@ export const seedProducts: Product[] = [
       ]
     },
     "stock": 36,
-    "rating": 4.6,
-    "reviewCount": 98,
+    "rating": 0,
+    "reviewCount": 0,
     "createdAt": "2025-02-03",
     "compareAtPrice": 44,
     "variantPrices": {
@@ -165,8 +165,8 @@ export const seedProducts: Product[] = [
       ]
     },
     "stock": 120,
-    "rating": 4.7,
-    "reviewCount": 210,
+    "rating": 0,
+    "reviewCount": 0,
     "createdAt": "2025-01-20"
   },
   {
@@ -212,8 +212,8 @@ export const seedProducts: Product[] = [
       ]
     },
     "stock": 64,
-    "rating": 4.7,
-    "reviewCount": 176,
+    "rating": 0,
+    "reviewCount": 0,
     "createdAt": "2025-03-08",
     "compareAtPrice": 24,
     "variantPrices": {
@@ -268,8 +268,8 @@ export const seedProducts: Product[] = [
       ]
     },
     "stock": 88,
-    "rating": 4.8,
-    "reviewCount": 301,
+    "rating": 0,
+    "reviewCount": 0,
     "createdAt": "2025-05-02",
     "compareAtPrice": 27,
     "variantPrices": {
@@ -322,8 +322,8 @@ export const seedProducts: Product[] = [
       ]
     },
     "stock": 73,
-    "rating": 4.6,
-    "reviewCount": 92,
+    "rating": 0,
+    "reviewCount": 0,
     "createdAt": "2025-03-27",
     "variantPrices": {
       "size": {

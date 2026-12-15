@@ -203,9 +203,11 @@ export default function SkinQuiz() {
                 <p className="mt-0.5 text-sm text-gray-600">{s.when}</p>
                 <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                   <span className="font-bold text-pink-800">{formatPrice(s.product.price)}</span>
-                  <span className="inline-flex items-center gap-1.5 text-gray-600">
-                    <Stars rating={s.product.rating} /> {s.product.rating}
-                  </span>
+                  {s.product.reviewCount > 0 && (
+                    <span className="inline-flex items-center gap-1.5 text-gray-600">
+                      <Stars rating={s.product.rating} /> {s.product.rating}
+                    </span>
+                  )}
                 </p>
               </div>
               <button

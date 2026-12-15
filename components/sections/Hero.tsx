@@ -36,13 +36,15 @@ export default function Hero() {
             </Link>
           </div>
           <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4">
-            <div>
-              <dt className="sr-only">Average rating</dt>
-              <dd className="flex items-center gap-1.5 text-xl font-bold text-pink-950">
-                <Star className="h-5 w-5 fill-amber-400 text-amber-400" aria-hidden /> {avgRating}/5
-              </dd>
-              <dd className="text-sm text-gray-600">{totalReviews.toLocaleString()}+ verified reviews</dd>
-            </div>
+            {totalReviews > 0 && (
+              <div>
+                <dt className="sr-only">Average rating</dt>
+                <dd className="flex items-center gap-1.5 text-xl font-bold text-pink-950">
+                  <Star className="h-5 w-5 fill-amber-400 text-amber-400" aria-hidden /> {avgRating}/5
+                </dd>
+                <dd className="text-sm text-gray-600">{totalReviews.toLocaleString()} verified reviews</dd>
+              </div>
+            )}
             <div>
               <dt className="sr-only">Customers</dt>
               <dd className="text-xl font-bold text-pink-950">25,000+</dd>

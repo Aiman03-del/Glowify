@@ -218,15 +218,21 @@ export default function ProductDetail({ product: baseProduct }: { product: Produ
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-pink-800">{product.category}</p>
           <h1 className="mt-1.5 text-3xl font-bold leading-tight text-gray-900 sm:text-4xl">{product.name}</h1>
-          <a
-            href="#reviews"
-            className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full text-sm text-gray-600 transition hover:text-pink-900 focus-visible:outline-2 focus-visible:outline-pink-700"
-            aria-label={`Rated ${product.rating} out of 5 from ${product.reviewCount} reviews — read reviews`}
-          >
-            <Stars rating={product.rating} size={17} />
-            <span className="font-semibold text-gray-900">{product.rating}</span>
-            <span className="underline underline-offset-2">{product.reviewCount} reviews</span>
-          </a>
+          {product.reviewCount > 0 ? (
+            <a
+              href="#reviews"
+              className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full text-sm text-gray-600 transition hover:text-pink-900 focus-visible:outline-2 focus-visible:outline-pink-700"
+              aria-label={`Rated ${product.rating} out of 5 from ${product.reviewCount} reviews — read reviews`}
+            >
+              <Stars rating={product.rating} size={17} />
+              <span className="font-semibold text-gray-900">{product.rating}</span>
+              <span className="underline underline-offset-2">{product.reviewCount} reviews</span>
+            </a>
+          ) : (
+            <a href="#reviews" className="mt-3 inline-flex min-h-10 items-center rounded-full text-sm text-gray-500 underline underline-offset-2 transition hover:text-pink-900">
+              No reviews yet — be the first
+            </a>
+          )}
 
           <p className="mt-3 leading-relaxed text-gray-600">{product.description}</p>
 

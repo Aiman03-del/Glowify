@@ -62,10 +62,14 @@ export default function QuickView({
           <div className="flex flex-col p-6">
             <p className="text-xs font-medium uppercase tracking-wide text-pink-800">{product.category}</p>
             <h2 className="mt-1 text-2xl font-bold text-gray-900">{product.name}</h2>
-            <p className="mt-2 flex items-center gap-2 text-sm text-gray-600">
-              <Stars rating={product.rating} size={16} />
-              <span>{product.rating} · {product.reviewCount} reviews</span>
-            </p>
+            {product.reviewCount > 0 ? (
+              <p className="mt-2 flex items-center gap-2 text-sm text-gray-600">
+                <Stars rating={product.rating} size={16} />
+                <span>{product.rating} · {product.reviewCount} reviews</span>
+              </p>
+            ) : (
+              <p className="mt-2 text-sm text-gray-500">No reviews yet</p>
+            )}
             <p className="mt-3 text-sm leading-relaxed text-gray-600">{product.description}</p>
             <p className="mt-4 flex items-baseline gap-2">
               <span className="text-2xl font-bold text-pink-800">{formatPrice(price)}</span>
