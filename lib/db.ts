@@ -194,3 +194,16 @@ export async function updateProductInDb(
     return false;
   }
 }
+
+/** Admin one-time import: write the catalogue into Firestore. */
+export async function seedProductsToDb(items: Product[]): Promise<boolean> {
+  if (!db) return false;
+  try {
+    for (const item of items) {
+      await withTimeout(setDoc(doc(db, "products", String(item.id)), clean(item)));
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}

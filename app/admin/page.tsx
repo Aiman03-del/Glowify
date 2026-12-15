@@ -12,6 +12,7 @@ import { auth } from "@/lib/firebase";
 import { useProducts } from "@/context/ProductsContext";
 import { loadOrders, updateOrderStatus, type Order, type OrderStatus } from "@/lib/orders";
 import { formatPrice, site } from "@/lib/site";
+import { seedProducts } from "@/lib/seedCatalogue";
 import {
   clearOverride, getAnnouncement, getCustomCoupons, getOverrides,
   removeCustomCoupon, saveAnnouncement, saveCustomCoupon, saveOverride,
@@ -19,7 +20,7 @@ import {
 } from "@/lib/adminStore";
 import {
   fetchOrdersFromDb, fetchShopSettings, saveShopSettings,
-  updateOrderStatusInDb, updateProductInDb, type ShopSettings,
+  seedProductsToDb, updateOrderStatusInDb, updateProductInDb, type ShopSettings,
 } from "@/lib/db";
 
 const STATUSES: OrderStatus[] = ["Pending", "Confirmed", "Shipped", "Delivered", "Cancelled"];
@@ -263,6 +264,21 @@ export default function AdminPage() {
             Adjust a price or stock level and press Save. Changes are written to the
             database and shown on the storefront for every visitor.
           </p>
+          {products.length === 0 && (
+            <div className="mt-4 rounded-2xl border border-pink-200 bg-pink-50 p-4">
+              <p className="font-semibold text-pink-950">The database has no products yet.</p>
+              <button
+                type="button"
+                onClick={async () => {
+                  const ok = await seedProductsToDb(seedProducts);
+                  setSavedNote(ok ? "Catalogue imported. Refresh to see products." : "Import failed. Check you are signed in.");
+                }}
+                className="mt-3 rounded-full bg-pink-700 px-5 py-2.5 font-bold text-white"
+              >
+                Import catalogue to database
+              </button>
+            </div>
+          )}
           <div className="mt-5 overflow-x-auto rounded-3xl border border-pink-100 bg-white shadow-sm">
             <table className="w-full min-w-[44rem] text-left text-[15px]">
               <thead>
