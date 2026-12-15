@@ -7,6 +7,7 @@ import PageTransition from "@/components/layout/PageTransition";
 import Footer from "@/components/layout/Footer";
 import ClientInjections from "@/components/layout/ClientInjections";
 import DbSync from "@/components/layout/DbSync";
+import ChatlyWidget from "@/components/layout/ChatlyWidget";
 import Navbar from "@/components/layout/Navbar";
 import { Toaster } from "@/components/ui/sonner";
 import { site } from "@/lib/site";
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <Toaster position="bottom-left" richColors closeButton />
                 <ClientInjections />
                 <DbSync />
+                <ChatlyWidget />
                 <div id="main">
                   <PageTransition>{children}</PageTransition>
                 </div>
