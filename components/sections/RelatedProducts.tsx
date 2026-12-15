@@ -1,8 +1,12 @@
+"use client";
+
 import ProductCard from "@/components/product/ProductCard";
-import { getProductById, products } from "@/lib/products";
+import { useProducts } from "@/context/ProductsContext";
+import { findProduct } from "@/lib/products";
 
 export default function RelatedProducts({ currentId }: { currentId: number }) {
-  const current = getProductById(currentId);
+  const { products } = useProducts();
+  const current = findProduct(products, currentId);
   if (!current) return null;
 
   const related = products

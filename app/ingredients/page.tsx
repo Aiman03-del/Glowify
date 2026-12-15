@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { products } from "@/lib/products";
+import type { Product } from "@/lib/products";
+import { fetchProductsServer } from "@/lib/productsServer";
 
 export const metadata: Metadata = {
   title: "Ingredient Glossary",
@@ -72,13 +73,14 @@ const INGREDIENTS: { name: string; does: string; goodFor: string }[] = [
   },
 ];
 
-function productsWith(name: string) {
+function productsWith(products: Product[], name: string) {
   return products.filter((p) =>
     p.ingredients.some((i) => i.toLowerCase().includes(name.toLowerCase().replace(" np", ""))),
   );
 }
 
-export default function IngredientsPage() {
+export default async function IngredientsPage() {
+  const products = await fetchProductsServer();
   return (
     <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
       <p className="text-sm font-bold uppercase tracking-wider text-pink-800">Ingredient glossary</p>
@@ -92,7 +94,7 @@ export default function IngredientsPage() {
 
       <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {INGREDIENTS.map((ing) => {
-          const found = productsWith(ing.name);
+          const found = productsWith(products, ing.name);
           return (
             <article key={ing.name} className="flex h-full flex-col rounded-3xl border border-pink-100 bg-white p-6 shadow-sm">
               <h2 className="font-display text-xl font-bold text-pink-950">{ing.name}</h2>

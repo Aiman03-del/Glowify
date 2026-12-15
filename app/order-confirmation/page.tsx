@@ -8,7 +8,8 @@ import { CheckCircle2, Loader2, MapPin, PackageSearch, Printer } from "lucide-re
 
 import { findOrder, type Order } from "@/lib/orders";
 import { fetchOrderFromDb } from "@/lib/db";
-import { getProductById } from "@/lib/products";
+import { findProduct } from "@/lib/products";
+import { useProducts } from "@/context/ProductsContext";
 import { formatPrice, site } from "@/lib/site";
 import { StatusBadge, StatusTimeline, formatOrderDate, formatOrderDateTime } from "@/components/checkout/orderUi";
 
@@ -77,6 +78,9 @@ function PaymentInstructions({ order }: { order: Order }) {
 }
 
 function ConfirmationContent() {
+  const { products } = useProducts();
+  const getProductById = (id: number) => findProduct(products, id);
+
   const searchParams = useSearchParams();
   const id = searchParams.get("id") ?? "";
   const [order, setOrder] = useState<Order | null | undefined>(undefined);

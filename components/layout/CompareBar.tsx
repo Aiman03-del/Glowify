@@ -5,9 +5,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Scale, Trash2, X } from "lucide-react";
 import { useCompare, COMPARE_MAX } from "@/context/CompareContext";
-import { getProductById } from "@/lib/products";
+import { findProduct } from "@/lib/products";
+import { useProducts } from "@/context/ProductsContext";
 
 export default function CompareBar() {
+  const { products } = useProducts();
+  const getProductById = (id: number) => findProduct(products, id);
+
   const pathname = usePathname() || "";
   const { selected, remove, clear } = useCompare();
 

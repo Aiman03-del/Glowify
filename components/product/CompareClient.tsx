@@ -5,7 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Plus, Scale, ShoppingBag, Trash2, X } from "lucide-react";
-import { getProductById, products, type Product } from "@/lib/products";
+import { findProduct, type Product } from "@/lib/products";
+import { useProducts } from "@/context/ProductsContext";
 import { formatPrice } from "@/lib/site";
 import Stars from "@/components/ui/Stars";
 import { useCompare, COMPARE_MAX } from "@/context/CompareContext";
@@ -13,6 +14,9 @@ import { useCart } from "@/context/CartContext";
 import { useUI } from "@/context/UIContext";
 
 export default function CompareClient() {
+  const { products } = useProducts();
+  const getProductById = (id: number) => findProduct(products, id);
+
   const router = useRouter();
   const searchParams = useSearchParams();
   const { selected, remove, clear, toggle } = useCompare();
@@ -25,7 +29,7 @@ export default function CompareClient() {
       ? idsParam.split(",").map(Number).filter((n) => Number.isFinite(n) && getProductById(n))
       : null;
     return Array.from(new Set(fromUrl ?? selected)).slice(0, COMPARE_MAX);
-  }, [idsParam, selected]);
+  }, [idsParam, selected, products]);
 
   const items = ids
     .map(getProductById)

@@ -1,13 +1,13 @@
 "use client";
 
-// Firestore data layer. The storefront renders from the bundled catalog for
-// speed, while orders, reviews, messages, signups and shop settings are
-// written to Firestore so they exist across devices. Every helper fails
-// soft: if the database is unreachable the site keeps working locally.
+// Firestore data layer — the database is the only source of truth for
+// products, orders, reviews, messages, signups and shop settings. Helpers
+// fail soft with null/false so pages can show an honest empty state instead
+// of sample data.
 
 import {
   addDoc, collection, doc, getDoc, getDocs, limit, orderBy, query,
-  serverTimestamp, setDoc, updateDoc, where, writeBatch,
+  serverTimestamp, setDoc, updateDoc, where,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import type { Order } from "@/lib/orders";
@@ -94,6 +94,17 @@ export async function fetchReviewsFromDb(productId: number): Promise<Review[] | 
   }
 }
 
+export async function fetchAllReviewsFromDb(): Promise<(Review & { productId: number })[] | null> {
+  if (!db) return null;
+  try {
+    const snap = await withTimeout(getDocs(query(collection(db, "reviews"), limit(50))));
+    const rows = snap.docs.map((d) => d.data() as Review & { productId: number });
+    return rows.sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 6);
+  } catch {
+    return null;
+  }
+}
+
 export async function saveReviewToDb(productId: number, review: Review): Promise<boolean> {
   if (!db) return false;
   try {
@@ -162,7 +173,6 @@ export async function fetchProductsFromDb(): Promise<Product[] | null> {
   if (!db) return null;
   try {
     const snap = await withTimeout(getDocs(query(collection(db, "products"), limit(100))));
-    if (snap.empty) return null;
     return snap.docs
       .map((d) => d.data() as Product)
       .sort((a, b) => a.id - b.id);
@@ -171,15 +181,14 @@ export async function fetchProductsFromDb(): Promise<Product[] | null> {
   }
 }
 
-/** Admin action: write the bundled catalog into Firestore. */
-export async function seedProductsToDb(catalog: Product[]): Promise<boolean> {
+/** Admin action: update one product document in Firestore. */
+export async function updateProductInDb(
+  id: number,
+  fields: Partial<Product>,
+): Promise<boolean> {
   if (!db) return false;
   try {
-    const batch = writeBatch(db);
-    for (const product of catalog) {
-      batch.set(doc(db, "products", String(product.id)), clean(product));
-    }
-    await withTimeout(batch.commit());
+    await withTimeout(updateDoc(doc(db, "products", String(id)), clean(fields)));
     return true;
   } catch {
     return false;

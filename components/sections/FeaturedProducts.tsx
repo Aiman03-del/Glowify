@@ -1,9 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { products } from "@/lib/products";
+import { useProducts } from "@/context/ProductsContext";
 import ProductCard from "@/components/product/ProductCard";
 
 export default function FeaturedProducts() {
+  const { products, status } = useProducts();
   const featured = [...products]
     .sort((a, b) => b.reviewCount * b.rating - a.reviewCount * a.rating)
     .slice(0, 8);
@@ -17,7 +20,7 @@ export default function FeaturedProducts() {
             Bestsellers
           </h2>
           <p className="mt-2 max-w-xl text-gray-700">
-            The six products our customers reorder most — rated by real reviews, not by us.
+            The products our customers reorder most — rated by real reviews, not by us.
           </p>
         </div>
         <Link href="/products"
@@ -25,6 +28,11 @@ export default function FeaturedProducts() {
           View all products <ArrowRight className="h-4 w-4" aria-hidden />
         </Link>
       </div>
+      {status === "loading" ? (
+        <p className="mt-8 text-gray-600">Loading products…</p>
+      ) : featured.length === 0 ? (
+        <p className="mt-8 text-gray-600">No products are available right now. Please check back soon.</p>
+      ) : null}
       <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
         {featured.map((product) => (
           <ProductCard key={product.id} product={product} />

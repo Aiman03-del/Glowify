@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import ProductsClient from "@/components/sections/ProductsClient";
 import ProductGridSkeleton from "@/components/sections/ProductGridSkeleton";
-import { concerns } from "@/lib/products";
+import { concernsOf } from "@/lib/products";
+import { fetchProductsServer } from "@/lib/productsServer";
 
 export const metadata: Metadata = {
   title: "Shop Skincare | Glowify",
@@ -17,7 +18,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ProductsPage() {
+export default async function ProductsPage() {
+  const concerns = concernsOf(await fetchProductsServer());
   return (
     <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <header className="text-center">

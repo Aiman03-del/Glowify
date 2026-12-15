@@ -1,6 +1,7 @@
 "use client";
 
-import { categories, concerns, products, skinTypes } from "@/lib/products";
+import { categoriesOf, concernsOf, skinTypesOf, type Product } from "@/lib/products";
+import { useProducts } from "@/context/ProductsContext";
 
 export type SortKey = "featured" | "price-asc" | "price-desc" | "rating" | "newest";
 
@@ -24,11 +25,6 @@ export const priceRanges: { value: string; label: string; test: (n: number) => b
   { value: "over-30", label: "Over $30", test: (n) => n > 30 },
 ];
 
-const allTags = Array.from(new Set(products.flatMap((p) => p.tags))).sort();
-
-function countBy(pred: (p: (typeof products)[number]) => boolean) {
-  return products.filter(pred).length;
-}
 
 function Group({
   title, options, value, onPick,
@@ -73,6 +69,12 @@ export default function ProductFilterSidebar({
   filters: ProductFilters;
   onChange: (patch: Partial<ProductFilters>) => void;
 }) {
+  const { products } = useProducts();
+  const categories = categoriesOf(products);
+  const concerns = concernsOf(products);
+  const skinTypes = skinTypesOf(products);
+  const allTags = Array.from(new Set(products.flatMap((p) => p.tags))).sort();
+  const countBy = (pred: (p: Product) => boolean) => products.filter(pred).length;
   return (
     <div>
       <Group

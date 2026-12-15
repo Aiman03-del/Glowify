@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
-import { products } from "@/lib/products";
+import { useProducts } from "@/context/ProductsContext";
 import { loadOrders, updateOrderStatus, type Order, type OrderStatus } from "@/lib/orders";
 import { formatPrice, site } from "@/lib/site";
 import {
@@ -18,8 +18,8 @@ import {
   type CustomCoupon, type ProductOverride,
 } from "@/lib/adminStore";
 import {
-  fetchOrdersFromDb, fetchShopSettings, saveShopSettings, seedProductsToDb,
-  updateOrderStatusInDb, type ShopSettings,
+  fetchOrdersFromDb, fetchShopSettings, saveShopSettings,
+  updateOrderStatusInDb, updateProductInDb, type ShopSettings,
 } from "@/lib/db";
 
 const STATUSES: OrderStatus[] = ["Pending", "Confirmed", "Shipped", "Delivered", "Cancelled"];
@@ -41,6 +41,7 @@ const STATUS_STYLES: Record<OrderStatus, string> = {
 };
 
 export default function AdminPage() {
+  const { products } = useProducts();
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [tab, setTab] = useState<TabId>("overview");
@@ -106,7 +107,7 @@ export default function AdminPage() {
       pending: orders.filter((o) => o.status === "Pending").length,
       lowStock: products.filter((p) => (overrides[p.id]?.stock ?? p.stock) <= 10),
     };
-  }, [orders, overrides]);
+  }, [orders, overrides, products]);
 
   if (!authReady) {
     return <main className="mx-auto max-w-7xl px-4 py-20 text-center text-gray-600 sm:px-6">Loading dashboard…</main>;
@@ -173,14 +174,6 @@ export default function AdminPage() {
           <p className="mt-1 text-gray-600">Signed in as {user.email}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-        <button type="button"
-          onClick={async () => {
-            const ok = await seedProductsToDb(products);
-            note(ok ? "Catalogue synced to the database." : "Could not reach the database — check Firestore is enabled.");
-          }}
-          className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-pink-900 ring-1 ring-pink-300 transition hover:bg-pink-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-700">
-          Sync catalogue to database
-        </button>
         <button type="button" onClick={exportCsv} disabled={orders.length === 0}
           className="inline-flex items-center gap-2 rounded-full bg-pink-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-pink-800 disabled:cursor-not-allowed disabled:bg-gray-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-700">
           <Download className="h-4 w-4" aria-hidden /> Export orders CSV
@@ -267,8 +260,8 @@ export default function AdminPage() {
       {tab === "products" && (
         <section aria-label="Product prices and stock" className="mt-8">
           <p className="max-w-2xl text-gray-700">
-            Adjust a price or stock level and press Save. Changes are kept on this device and
-            shown here immediately; reset returns a product to its catalogue values.
+            Adjust a price or stock level and press Save. Changes are written to the
+            database and shown on the storefront for every visitor.
           </p>
           <div className="mt-5 overflow-x-auto rounded-3xl border border-pink-100 bg-white shadow-sm">
             <table className="w-full min-w-[44rem] text-left text-[15px]">
@@ -290,11 +283,12 @@ export default function AdminPage() {
                     basePrice={p.price}
                     baseStock={p.stock}
                     override={overrides[p.id]}
-                    onSave={(price, stock) => {
+                    onSave={async (price, stock) => {
+                      const ok = await updateProductInDb(p.id, { price, stock });
                       const next = saveOverride(p.id, { price, stock });
                       setOverrides(next);
                       persistSettings({ overrides: next });
-                      note(`${p.name} updated.`);
+                      note(ok ? `${p.name} updated in the database.` : `Could not reach the database — ${p.name} not saved.`);
                     }}
                     onReset={() => {
                       const next = clearOverride(p.id);

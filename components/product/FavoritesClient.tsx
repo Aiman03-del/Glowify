@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Check, Heart, Share2, ShoppingBag, X } from "lucide-react";
-import { getProductById, type Product } from "@/lib/products";
+import { findProduct, type Product } from "@/lib/products";
+import { useProducts } from "@/context/ProductsContext";
 import ProductCard from "@/components/product/ProductCard";
 import RecentlyViewed from "@/components/product/RecentlyViewed";
 import { useWishlist } from "@/context/WishlistContext";
@@ -12,6 +13,9 @@ import { useCart } from "@/context/CartContext";
 import { useUI } from "@/context/UIContext";
 
 export default function FavoritesClient() {
+  const { products } = useProducts();
+  const getProductById = (id: number) => findProduct(products, id);
+
   const searchParams = useSearchParams();
   const { wishlist, removeFromWishlist, addToWishlist, isWishlisted } = useWishlist();
   const { addToCart } = useCart();

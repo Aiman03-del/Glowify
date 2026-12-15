@@ -1,7 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import { Clock, Facebook, Instagram, Mail, MapPin, MessageCircle, Youtube } from "lucide-react";
 import { site } from "@/lib/site";
-import { categories } from "@/lib/products";
+import { categoriesOf } from "@/lib/products";
+import { useProducts } from "@/context/ProductsContext";
 import NewsletterForm from "@/components/sections/NewsletterForm";
 import { Logo } from "@/components/layout/Navbar";
 
@@ -40,6 +43,8 @@ function FLink({ href, children }: { href: string; children: React.ReactNode }) 
 }
 
 export function Footer() {
+  const { products } = useProducts();
+  const categories = categoriesOf(products);
   const year = new Date().getFullYear();
   return (
     <footer className="bg-pink-950 text-pink-100">

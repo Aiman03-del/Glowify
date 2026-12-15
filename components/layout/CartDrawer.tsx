@@ -9,9 +9,13 @@ import { Minus, Plus, ShoppingBag, Tag, Trash2, Truck, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useUI } from "@/context/UIContext";
 import { formatPrice, site } from "@/lib/site";
-import { getProductById } from "@/lib/products";
+import { findProduct } from "@/lib/products";
+import { useProducts } from "@/context/ProductsContext";
 
 export default function CartDrawer() {
+  const { products } = useProducts();
+  const getProductById = (id: number) => findProduct(products, id);
+
   const {
     cart,
     itemCount,

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BadgeCheck, Star, ThumbsUp } from "lucide-react";
-import { addUserReview, allReviews, type Review } from "@/lib/reviews";
+import type { Review } from "@/lib/reviews";
 import { fetchReviewsFromDb, saveReviewToDb } from "@/lib/db";
 import type { Product } from "@/lib/products";
 import Stars from "@/components/ui/Stars";
@@ -14,16 +14,8 @@ function formatDate(iso: string) {
     : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
-const subscribe = () => () => {};
-const getSnapshot = () => {
-  try { return localStorage.getItem("glowify-user-reviews") || "{}"; } catch { return "{}"; }
-};
-const getServerSnapshot = () => "{}";
-
 export default function ReviewsSection({ product }: { product: Product }) {
-  // User reviews live in localStorage; read them as an external store so the
-  // server render (seed reviews only) hydrates cleanly.
-  const stored = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  // Reviews come from Firestore only — nothing a real customer did not write.
   const [bump, setBump] = useState(0);
   const [remoteReviews, setRemoteReviews] = useState<Review[]>([]);
   useEffect(() => {
@@ -33,12 +25,7 @@ export default function ReviewsSection({ product }: { product: Product }) {
     });
     return () => { live = false; };
   }, [product.id, bump]);
-  const reviews = useMemo<Review[]>(() => {
-    const local = allReviews(product.id);
-    const seen = new Set(local.map((r) => `${r.user}|${r.date}|${r.comment}`));
-    return [...remoteReviews.filter((r) => !seen.has(`${r.user}|${r.date}|${r.comment}`)), ...local];
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [product.id, stored, bump, remoteReviews]);
+  const reviews = remoteReviews;
   const [helped, setHelped] = useState<Set<number>>(new Set());
   const [name, setName] = useState("");
   const [rating, setRating] = useState(0);
@@ -69,8 +56,9 @@ export default function ReviewsSection({ product }: { product: Product }) {
       verified: false,
       helpful: 0,
     };
-    addUserReview(product.id, review);
-    void saveReviewToDb(product.id, review);
+    void saveReviewToDb(product.id, review).then((ok) => {
+      if (!ok) setError("Could not save your review right now. Please try again.");
+    });
     setBump((b) => b + 1);
     setName(""); setRating(0); setComment(""); setError("");
     setThanks(true);

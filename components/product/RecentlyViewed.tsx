@@ -2,7 +2,8 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 import ProductCard from "@/components/product/ProductCard";
-import { getProductById, type Product } from "@/lib/products";
+import { findProduct, type Product } from "@/lib/products";
+import { useProducts } from "@/context/ProductsContext";
 
 export const RECENT_KEY = "glowify-recently-viewed";
 
@@ -21,6 +22,9 @@ const getSnapshot = () => {
 const getServerSnapshot = () => "[]";
 
 export default function RecentlyViewed({ excludeId }: { excludeId?: number }) {
+  const { products } = useProducts();
+  const getProductById = (id: number) => findProduct(products, id);
+
   const raw = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const items = useMemo<Product[]>(() => {
     try {

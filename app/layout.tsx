@@ -8,6 +8,7 @@ import Footer from "@/components/layout/Footer";
 import ClientInjections from "@/components/layout/ClientInjections";
 import DbSync from "@/components/layout/DbSync";
 import ChatlyWidget from "@/components/layout/ChatlyWidget";
+import { ProductsProvider } from "@/context/ProductsContext";
 import Navbar from "@/components/layout/Navbar";
 import { Toaster } from "@/components/ui/sonner";
 import { site } from "@/lib/site";
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-pink-700 focus:px-4 focus:py-2 focus:text-white">
           Skip to content
         </a>
+        <ProductsProvider>
         <UIProvider>
           <CartProvider>
             <WishlistProvider>
@@ -74,6 +76,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </WishlistProvider>
           </CartProvider>
         </UIProvider>
+        </ProductsProvider>
         {gaId ? (
           <>
             <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} />

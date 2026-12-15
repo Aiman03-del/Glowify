@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, Search, SlidersHorizontal, X } from "lucide-react";
-import { products, type Product } from "@/lib/products";
+import type { Product } from "@/lib/products";
+import { useProducts } from "@/context/ProductsContext";
+import ProductGridSkeleton from "@/components/sections/ProductGridSkeleton";
 import ProductCard from "@/components/product/ProductCard";
 import QuickView from "@/components/product/QuickView";
 import ProductFilterSidebar, {
@@ -44,6 +46,7 @@ function toQuery(f: ProductFilters): string {
 }
 
 export default function ProductsClient() {
+  const { products, status } = useProducts();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [filters, setFilters] = useState<ProductFilters>(() =>
@@ -68,7 +71,7 @@ export default function ProductsClient() {
     firstSync.current = false;
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters]);
+  }, [filters, products]);
 
   // Pick up external navigation (e.g. "shop by concern" links) that did not
   // come from our own URL sync above.
@@ -135,6 +138,18 @@ export default function ProductsClient() {
       : []),
   ];
   const activeCount = chips.length;
+
+  if (status === "loading") return <ProductGridSkeleton />;
+  if (status === "error" || products.length === 0) {
+    return (
+      <div className="rounded-3xl border border-pink-100 bg-white px-6 py-16 text-center">
+        <h2 className="text-xl font-bold text-gray-900">No products available right now</h2>
+        <p className="mx-auto mt-2 max-w-md text-gray-600">
+          Our shop could not load its products. Please refresh the page or check back soon.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="lg:grid lg:grid-cols-[240px_1fr] lg:gap-10">

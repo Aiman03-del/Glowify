@@ -1,11 +1,14 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Leaf, Sparkles, Star } from "lucide-react";
-import { products } from "@/lib/products";
+import { useProducts } from "@/context/ProductsContext";
 
 export default function Hero() {
+  const { products } = useProducts();
   const totalReviews = products.reduce((a, p) => a + p.reviewCount, 0);
-  const avgRating = (products.reduce((a, p) => a + p.rating * p.reviewCount, 0) / totalReviews).toFixed(1);
+  const avgRating = totalReviews ? (products.reduce((a, p) => a + p.rating * p.reviewCount, 0) / totalReviews).toFixed(1) : "0.0";
 
   return (
     <section className="overflow-hidden bg-[#fff5f8]">

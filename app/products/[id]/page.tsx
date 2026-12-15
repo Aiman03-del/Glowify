@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getProductById, products } from "@/lib/products";
+import { findProduct } from "@/lib/products";
+import { fetchProductsServer } from "@/lib/productsServer";
 import { site } from "@/lib/site";
 import ProductDetail from "@/components/product/ProductDetail";
 
-export const dynamicParams = false;
+export const dynamicParams = true;
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const products = await fetchProductsServer();
   return products.map((p) => ({ id: String(p.id) }));
 }
 
@@ -16,7 +18,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const product = getProductById(Number(id));
+  const product = findProduct(await fetchProductsServer(), Number(id));
   if (!product) return { title: "Product not found | Glowify" };
   const title = `${product.name} | Glowify`;
   return {
@@ -44,7 +46,7 @@ export default async function ProductPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const product = getProductById(Number(id));
+  const product = findProduct(await fetchProductsServer(), Number(id));
   if (!product) notFound();
 
   const jsonLd = {

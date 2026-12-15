@@ -6,7 +6,8 @@ import Link from "next/link";
 import {
   ArrowLeft, ArrowRight, Check, RotateCcw, ShoppingBag, Sparkles,
 } from "lucide-react";
-import { products, type Product } from "@/lib/products";
+import type { Product } from "@/lib/products";
+import { useProducts } from "@/context/ProductsContext";
 import { formatPrice } from "@/lib/site";
 import Stars from "@/components/ui/Stars";
 import { useCart } from "@/context/CartContext";
@@ -99,7 +100,7 @@ function score(p: Product, a: Answers, stepCount: number): number {
   return s;
 }
 
-function pick(category: string, a: Answers, stepCount: number, used: Set<number>) {
+function pick(products: Product[], category: string, a: Answers, stepCount: number, used: Set<number>) {
   return products
     .filter((p) => p.category === category && !used.has(p.id))
     .sort((x, y) => score(y, a, stepCount) - score(x, a, stepCount))[0];
@@ -107,7 +108,7 @@ function pick(category: string, a: Answers, stepCount: number, used: Set<number>
 
 type Step = { label: string; when: string; product: Product };
 
-function buildRoutine(a: Answers): Step[] {
+function buildRoutine(products: Product[], a: Answers): Step[] {
   const plan: { label: string; when: string; category: string }[] = [
     { label: "Cleanse", when: "Morning & night", category: "Cleanser" },
     ...(a.routine === "full"
@@ -122,7 +123,7 @@ function buildRoutine(a: Answers): Step[] {
   const used = new Set<number>();
   const steps: Step[] = [];
   for (const item of plan) {
-    const product = pick(item.category, a, plan.length, used);
+    const product = pick(products, item.category, a, plan.length, used);
     if (product) {
       used.add(product.id);
       steps.push({ label: item.label, when: item.when, product });
@@ -132,6 +133,7 @@ function buildRoutine(a: Answers): Step[] {
 }
 
 export default function SkinQuiz() {
+  const { products } = useProducts();
   const { addToCart } = useCart();
   const { openCart } = useUI();
   const [step, setStep] = useState(0);
@@ -139,7 +141,7 @@ export default function SkinQuiz() {
   const done = step >= questions.length;
 
   const routine = useMemo(
-    () => (done ? buildRoutine(answers as Answers) : []),
+    () => (done ? buildRoutine(products, answers as Answers) : []),
     [done, answers],
   );
   const total = routine.reduce((sum, s) => sum + s.product.price, 0);

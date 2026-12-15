@@ -1,10 +1,11 @@
 "use client";
 
 import { Chatly } from "chatly-widget";
-import { products } from "@/lib/products";
+import { useProducts } from "@/context/ProductsContext";
 import { site } from "@/lib/site";
 
 export default function ChatlyWidget() {
+  const { products } = useProducts();
   return (
     <Chatly
       config={{

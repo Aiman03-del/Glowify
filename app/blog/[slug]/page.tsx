@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { articles, formatArticleDate, getArticle } from "@/lib/blog";
-import { getProductById } from "@/lib/products";
+import { findProduct, type Product } from "@/lib/products";
+import { fetchProductsServer } from "@/lib/productsServer";
 import ProductCard from "@/components/product/ProductCard";
 
 export const dynamicParams = false;
@@ -34,7 +35,10 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
   const article = getArticle(slug);
   if (!article) notFound();
 
-  const related = article.relatedProductIds.map(getProductById).filter(Boolean);
+  const catalog = await fetchProductsServer();
+  const related = article.relatedProductIds
+    .map((id) => findProduct(catalog, id))
+    .filter((p): p is Product => Boolean(p));
   const more = articles.filter((a) => a.slug !== article.slug).slice(0, 3);
 
   return (

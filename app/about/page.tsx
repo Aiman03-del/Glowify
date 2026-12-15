@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Beaker, HeartHandshake, Leaf, ShieldCheck } from "lucide-react";
-import { products } from "@/lib/products";
+import { fetchProductsServer } from "@/lib/productsServer";
 
 export const metadata: Metadata = {
   title: "About Glowify",
@@ -33,7 +33,8 @@ const VALUES = [
   },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const products = await fetchProductsServer();
   const totalReviews = products.reduce((a, p) => a + p.reviewCount, 0);
   return (
     <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
@@ -75,7 +76,7 @@ export default function AboutPage() {
         {[
           { value: "25,000+", label: "customers across Bangladesh" },
           { value: `${totalReviews.toLocaleString()}+`, label: "verified product reviews" },
-          { value: "12", label: "focused, hardworking products" },
+          { value: String(products.length), label: "focused, hardworking products" },
           { value: "100%", label: "cruelty-free formulas" },
         ].map((s) => (
           <div key={s.label} className="rounded-3xl border border-pink-100 bg-white p-6 text-center shadow-sm">

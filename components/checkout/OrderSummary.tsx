@@ -7,7 +7,8 @@ import { Pencil, Tag, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useUI } from "@/context/UIContext";
 import { formatPrice, site } from "@/lib/site";
-import { getProductById } from "@/lib/products";
+import { findProduct } from "@/lib/products";
+import { useProducts } from "@/context/ProductsContext";
 
 /* ------------------------------------------------------------------ */
 /* Delivery options + totals (shared with CheckoutForm)                */
@@ -72,6 +73,9 @@ export function orderTotals(subtotal: number, discount: number, method: Delivery
 /* ------------------------------------------------------------------ */
 
 export default function OrderSummary({ deliveryMethod }: { deliveryMethod: DeliveryMethod }) {
+  const { products } = useProducts();
+  const getProductById = (id: number) => findProduct(products, id);
+
   const { cart, subtotal, discount, promoCode, applyPromo, removePromo } = useCart();
   const { openCart } = useUI();
   const [code, setCode] = useState("");
