@@ -5,7 +5,7 @@ import { fetchProductsServer } from "@/lib/productsServer";
 import { site } from "@/lib/site";
 import ProductDetail from "@/components/product/ProductDetail";
 
-export const dynamicParams = true;
+export const dynamicParams = false;
 
 export async function generateStaticParams() {
   const products = await fetchProductsServer();
