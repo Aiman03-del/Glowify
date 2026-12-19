@@ -3,6 +3,8 @@ import { site } from "@/lib/site";
 import { fetchProductsServer } from "@/lib/productsServer";
 import { articles } from "@/lib/blog";
 
+export const dynamic = "force-static";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const products = await fetchProductsServer();
   const staticRoutes = [
